@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>You & I</title>
 <meta name="description" content="Votre espace à deux : question du jour, jeux, défis et mots doux, même à distance.">
-<meta name="theme-color" content="#120b16">
+<meta name="theme-color" content="#130a20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,105 +23,83 @@ img,video{max-width:100%}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500;1,9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: one phone-width column, a paper card for the daily ritual, gradient game tiles, a floating pill tab bar.
-   Deliberately dark-only: an app for late-night calls. */
+/* Mise en page : une colonne de téléphone, fond violet nuit, cartes très arrondies aux dégradés vifs,
+   grande carte crème pour la question du jour, boutons « 3D » magenta, barre d'onglets en pilule. */
 :root{
-  --bg:#120b16; --bg-2:#1a1120; --surface:#22172a; --surface-2:#2e2138; --line:rgba(255,232,244,.10);
-  --fg:#f8eef3; --muted:#c3adc0; --faint:#917c8f;
-  --rose:#ff5d8c; --rose-ink:#fff; --amber:#ffb547; --lilac:#b9a1ff; --mint:#5ee0b4;
-  --paper:#fff2e8; --ink:#2b1622; --ink-soft:#6e5262;
-  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --bg:#130a20; --bg-2:#1b1030; --surface:#22153a; --surface-2:#2e1f4b; --line:rgba(226,214,255,.10);
+  --fg:#f8f3ff; --muted:#c3b4df; --faint:#8f7fae;
+  --accent:#d43ce8; --accent-hi:#e85cf6; --accent-deep:#8f1aa5; --violet:#8b5cf6;
+  --amber:#ffb547; --mint:#5ee0b4; --rose:#ff5d8c;
+  --paper:#fdf4e8; --ink:#1e1032; --ink-soft:#6c5a82; --kicker:#7c3aed;
+  --display:"Outfit","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --r-lg:22px; --r-md:16px; --r-sm:12px;
+  --r-xl:28px; --r-lg:22px; --r-md:16px; --r-sm:12px;
   color-scheme:dark;
 }
 html,body{background:var(--bg);color:var(--fg)}
-body{font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(120% 60% at 50% -10%,#3b1d6e 0%,rgba(59,29,110,0) 60%),var(--bg);background-attachment:fixed}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+a{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.app{max-width:540px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px calc(110px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px}
-h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.app{max-width:540px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px calc(118px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.01em}
 p{margin:0}
 .kicker{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 
-/* header */
+/* en-tête */
 .top{display:flex;align-items:center;gap:12px;padding-top:6px}
-.avs{display:flex}
-.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;border:2px solid var(--bg)}
-.av.a{background:var(--rose)} .av.b{background:#8b6cf0;margin-left:-10px}
-.top h1{font-size:22px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.streak{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-weight:800;font-variant-numeric:tabular-nums}
+.avs{display:flex;flex:none}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;border:2px solid var(--bg);font-family:var(--display)}
+.av.a{background:linear-gradient(150deg,#a78bfa,#7c3aed)} .av.b{background:linear-gradient(150deg,#ff7ab6,#e11d74);margin-left:-11px}
+.top h1{font-size:23px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.streak{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-variant-numeric:tabular-nums;font-family:var(--display)}
+.bell{position:relative;width:42px;height:42px;flex:none;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
+.bell i{position:absolute;top:-4px;right:-4px;background:var(--rose);color:#fff;font-style:normal;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 5px;font-variant-numeric:tabular-nums;border:2px solid var(--bg)}
 .banner{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r-sm);padding:10px 12px;color:var(--muted);font-size:13px}
 
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--rose);color:var(--rose-ink);border-radius:999px;padding:12px 20px;font-weight:800;transition:transform .12s ease,filter .12s ease}
-.btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.97)}
-.btn.ghost{background:var(--surface-2);color:var(--fg)}
-.btn.light{background:#fff;color:var(--ink)}
-.btn.small{padding:8px 14px;font-size:13px}
+/* boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,var(--accent-hi),var(--accent));color:#fff;border-radius:999px;padding:14px 22px;font-weight:800;font-family:var(--display);font-size:16px;box-shadow:0 4px 0 var(--accent-deep);transition:transform .1s ease,box-shadow .1s ease;margin-bottom:4px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-deep)}
+.btn.ghost{background:var(--surface-2);color:var(--fg);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.btn.ghost:active{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn.light{background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn.small{padding:10px 16px;font-size:14px;box-shadow:0 3px 0 var(--accent-deep)}
+.btn.ghost.small{box-shadow:0 3px 0 rgba(0,0,0,.35)} .btn.light.small{box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .btn.wide{width:100%}
 .btn[disabled]{opacity:.5;cursor:default}
 .link{color:var(--amber);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.ta{width:100%;min-height:84px;resize:vertical;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg-2);padding:12px;line-height:1.45}
+.ta{width:100%;min-height:84px;resize:vertical;border-radius:var(--r-md);border:1px solid var(--line);background:var(--bg-2);padding:12px 14px;line-height:1.45}
 .ta::placeholder{color:var(--faint)}
 .hint{font-size:13px;color:var(--muted)}
 
-/* distance */
-.dist{background:linear-gradient(160deg,#2a1b3a 0%,#1d1426 60%);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:14px}
-.clocks{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-.clock{display:flex;flex-direction:column;gap:2px;min-width:0}
-.clock:last-child{text-align:right;align-items:flex-end}
-.clock .who{font-weight:700;color:var(--muted);font-size:13px}
-.clock .time{font-family:var(--display);font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
-.clock .place{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.gap{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--amber);font-weight:800;font-size:12px;white-space:nowrap}
-.gap::before{content:"";width:46px;height:1px;background:repeating-linear-gradient(90deg,var(--amber) 0 4px,transparent 4px 8px)}
-.dist-foot{display:flex;gap:10px;flex-wrap:wrap}
-.stat{flex:1;min-width:130px;background:rgba(255,255,255,.05);border-radius:var(--r-sm);padding:10px 12px;display:flex;flex-direction:column}
-.stat b{font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
-.stat span{font-size:12px;color:var(--muted)}
+/* bulle d'accueil */
+.greet{display:flex;align-items:flex-end;gap:10px;justify-content:space-between}
+.greet .bubble{background:var(--paper);color:var(--ink);font-weight:700;font-family:var(--display);font-size:16px;padding:12px 16px;border-radius:18px 18px 18px 6px;max-width:70%;position:relative;line-height:1.3}
+.greet .duo-emo{font-size:58px;line-height:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));transform:rotate(-4deg)}
 
-/* daily */
-.daily{background:var(--paper);color:var(--ink);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 40px -22px rgba(255,93,140,.55)}
+/* question du jour */
+.daily{background:var(--paper);color:var(--ink);border-radius:var(--r-xl);padding:22px 20px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 22px 50px -26px rgba(212,60,232,.75)}
 .daily-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.daily .kicker{color:#b0306a}
-.chip{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#f6dde6;color:#8a2453}
-.chip.done{background:#d5f5e8;color:#11714d}
-.daily h2{font-size:26px;line-height:1.18}
-.daily .ta{background:#fff;color:var(--ink);border-color:#ecd5dc}
-.daily .ta::placeholder{color:#a88a98}
-.daily .hint,.daily .next{color:var(--ink-soft);font-size:13px}
+.daily .kicker{color:var(--kicker)}
+.chip{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:#efe4ff;color:#5b21b6;display:inline-flex;align-items:center;gap:5px}
+.chip.done{background:#e8ddff;color:#5b21b6}
+.chip.done::before{content:"✓";display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#22c55e;color:#fff;font-size:10px}
+.daily h2{font-size:27px;line-height:1.16;color:var(--ink)}
+.daily .ta{background:#fff;color:var(--ink);border-color:#eadcf0}
+.daily .ta::placeholder{color:#a593b4}
+.daily .hint,.daily .next{color:var(--ink-soft);font-size:14px}
 .ans-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ans{border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
-.ans span{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
-.daily .ans{background:#fff;border:1px solid #f0dbe2}
-.daily .ans span{color:#b0306a}
+.ans span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.daily .ans{background:#fff;border:1px solid #efe2ee}
+.daily .ans span{color:var(--kicker)}
 @media (max-width:380px){.ans-pair{grid-template-columns:1fr}}
-
-/* tiles */
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left;min-width:0;position:relative}
-.tile h3{font-size:20px}
-.tile p{font-size:13px;color:rgba(255,255,255,.85);flex:1}
-.tile.t1{background:linear-gradient(150deg,#ff4f8b,#c22a87)}
-.tile.t2{background:var(--surface-2);border:1px solid var(--line)}
-.tile.t2 p{color:var(--muted)}
-.tile .count{position:absolute;top:12px;right:12px;background:#fff;color:#c22a87;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-weight:800;font-size:13px;padding:0 6px}
-.tile .btn{align-self:stretch}
-
-.mood{background:linear-gradient(120deg,#ffb547,#f28a3c);color:#2b1608;border-radius:var(--r-lg);padding:14px 16px;display:flex;align-items:center;gap:12px}
-.mood .emo{font-size:34px;line-height:1}
-.mood .txt{flex:1;min-width:0}
-.mood b{display:block;font-size:16px}
-.mood small{font-size:13px;opacity:.85}
-.moodgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.moodgrid button{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted)}
-.moodgrid button span{font-size:26px}
-.moodgrid button.on{border-color:var(--amber);color:var(--fg)}
+.daily .btn .nb{background:#fff;color:var(--accent);border-radius:999px;font-size:12px;padding:1px 8px}
 
 /* sections */
 .sec{display:flex;flex-direction:column;gap:12px}
@@ -129,67 +107,125 @@ p{margin:0}
 .sec-h h2{font-size:24px}
 .sec-h p{color:var(--muted);font-size:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:12px}
+.ptitle{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ptitle h1{font-size:34px;line-height:1.1}
+.ptitle p{color:var(--muted);font-size:14px;margin-top:2px}
 
-/* notes */
+/* tuiles « à deux, aujourd'hui » */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0;position:relative;min-height:190px}
+.tile .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.18);margin-bottom:6px}
+.tile h3{font-size:21px}
+.tile p{font-size:13px;color:rgba(255,255,255,.86);flex:1;line-height:1.35}
+.tile.t1{background:linear-gradient(160deg,#ec4fe0 0%,#a21caf 100%);box-shadow:0 16px 34px -20px rgba(236,79,224,.9)}
+.tile.t2{background:linear-gradient(160deg,#2f2b6e 0%,#1c1940 100%);border:1px solid rgba(255,255,255,.08)}
+.tile.t2 .ico{background:rgba(255,255,255,.1)}
+.tile.t2 p{color:var(--muted)}
+.tile .count{position:absolute;top:12px;right:12px;background:#fff;color:#a21caf;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:13px;padding:0 7px}
+.tile .btn{align-self:stretch}
+
+.mood{background:linear-gradient(120deg,#ffbd4a,#f28a3c);color:#2b1608;border-radius:var(--r-lg);padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 30px -20px rgba(255,170,60,.9)}
+.mood .emo{font-size:30px;line-height:1;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.35);display:grid;place-items:center;flex:none}
+.mood .txt{flex:1;min-width:0}
+.mood b{display:block;font-size:17px;font-family:var(--display)}
+.mood small{font-size:13px;opacity:.85}
+.moodgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.moodgrid button{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);line-height:1.2;text-align:center}
+.moodgrid button span{font-size:26px}
+.moodgrid button.on{border-color:var(--amber);color:var(--fg);background:#3a2853}
+
+/* distance */
+.dist{background:linear-gradient(160deg,#2c1d4d 0%,#1d1333 70%);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:14px}
+.clocks{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.clock{display:flex;flex-direction:column;gap:2px;min-width:0}
+.clock:last-child{text-align:right;align-items:flex-end}
+.clock .who{font-weight:700;color:var(--muted);font-size:13px}
+.clock .time{font-family:var(--display);font-weight:800;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
+.clock .place{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gap{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--amber);font-weight:800;font-size:12px;white-space:nowrap}
+.gap::before{content:"";width:46px;height:1px;background:repeating-linear-gradient(90deg,var(--amber) 0 4px,transparent 4px 8px)}
+.dist-foot{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1;min-width:104px;background:rgba(255,255,255,.05);border-radius:var(--r-sm);padding:10px 12px;display:flex;flex-direction:column}
+.stat b{white-space:nowrap;font-family:var(--display);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* listes « pour vous deux » */
+.lrows{display:flex;flex-direction:column;gap:10px}
+.lrow{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;text-align:left;width:100%}
+.lrow .ic{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--surface-2)}
+.lrow .tx{flex:1;min-width:0}
+.lrow b{display:block;font-family:var(--display);font-size:17px}
+.lrow small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.lrow::after{content:"›";font-size:26px;color:var(--faint);line-height:1}
+.lrow.hl{background:linear-gradient(120deg,#5b21b6,#7e22ce);border:0}
+.lrow.hl .ic{background:rgba(255,255,255,.16)} .lrow.hl small{color:rgba(255,255,255,.8)}
+
+/* mots doux et conversations */
 .notes{display:flex;flex-direction:column;gap:8px}
-.note{padding:10px 14px;border-radius:18px;max-width:86%;overflow-wrap:anywhere}
+.note{padding:10px 14px;border-radius:20px;max-width:86%;overflow-wrap:anywhere}
 .note small{display:block;font-size:11px;opacity:.7;margin-top:2px}
 .note.them{background:var(--surface-2);align-self:flex-start;border-bottom-left-radius:6px}
-.note.me{background:#5b2747;align-self:flex-end;border-bottom-right-radius:6px;text-align:right}
+.note.me{background:linear-gradient(160deg,#b02bd0,#7e22ce);align-self:flex-end;border-bottom-right-radius:6px;text-align:right}
 
-/* game grid */
+/* grille des jeux */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.mode{position:relative;overflow:hidden;border-radius:var(--r-lg);padding:16px;min-height:168px;background:var(--g);color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;transition:transform .15s ease}
-.mode:hover{transform:translateY(-2px)}
-.mode.wide{grid-column:1/-1;min-height:140px;padding-right:110px}
-.mode .emo{position:absolute;right:8px;top:4px;font-size:58px;transform:rotate(9deg);filter:drop-shadow(0 8px 12px rgba(0,0,0,.3))}
-.mode.wide .emo{font-size:72px;right:16px;top:50%;transform:translateY(-50%) rotate(9deg)}
-.mode .kick{align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.2);border-radius:999px;padding:3px 9px}
-.mode .mname{font-family:var(--display);font-size:22px;font-weight:700;line-height:1.1}
-.mode .mtag{font-size:13px;opacity:.88;line-height:1.35}
-.badge{position:absolute;left:12px;top:12px;background:#fff;color:#7d1d4e;border-radius:999px;font-size:11px;font-weight:800;padding:3px 9px}
-.gate{background:linear-gradient(150deg,#3a0f22,#22101d);border:1px solid rgba(255,93,140,.35);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:12px}
+.mode{position:relative;overflow:visible;border-radius:var(--r-lg);padding:16px;min-height:236px;background:var(--g);color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;transition:transform .15s ease;box-shadow:0 18px 30px -22px rgba(0,0,0,.9);isolation:isolate}
+.mode:active{transform:scale(.98)}
+.mode::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 45%);z-index:-1}
+.mode.wide{grid-column:1/-1;min-height:150px;padding-right:126px}
+.mode .emo{position:absolute;right:10px;top:-16px;font-size:72px;line-height:1;transform:rotate(8deg);filter:drop-shadow(0 12px 14px rgba(0,0,0,.4))}
+.mode.wide .emo{font-size:86px;right:14px;top:50%;transform:translateY(-50%) rotate(8deg)}
+.mode .kick{align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.24);border-radius:999px;padding:4px 10px}
+.mode .mname{font-family:var(--display);font-size:22px;font-weight:800;line-height:1.08}
+.mode .mtag{font-size:13px;opacity:.9;line-height:1.35}
+.mode .prog{font-size:11px;font-weight:700;opacity:.8;margin-top:2px}
+.badge{align-self:flex-start;background:#fff;color:#7e1d8e;border-radius:999px;font-size:11px;font-weight:800;padding:3px 9px;margin-bottom:2px}
+.gate{background:linear-gradient(150deg,#4a0f2e,#24102a);border:1px solid rgba(255,93,140,.35);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:12px}
 .gate h3{font-size:20px}
 .gate p{color:var(--muted);font-size:14px}
 
-/* game view */
+/* écran de jeu */
 .game{display:flex;flex-direction:column;gap:16px}
-.gbar{display:flex;justify-content:space-between;align-items:center}
-.back{color:var(--muted);font-weight:700;padding:6px 0}
-.gbar .count{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
-.gcard{background:var(--g);border-radius:28px;padding:26px 22px;min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:14px;color:#fff;box-shadow:0 24px 50px -28px rgba(0,0,0,.8)}
-.gcard .kick{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
-.gcard h2{font-size:28px;line-height:1.18}
-.gsub{font-size:14px;opacity:.9}
+.gbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.back{color:var(--fg);font-weight:800;font-family:var(--display);font-size:16px;padding:8px 14px 8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
+.gbar .count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700}
+.pbar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-hi),var(--violet));border-radius:3px}
+.gcard{position:relative;background:var(--g);border-radius:32px;padding:30px 22px 26px;min-height:260px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;color:#fff;box-shadow:0 28px 56px -30px rgba(0,0,0,.9);margin-top:22px}
+.gcard .gemo{position:absolute;right:16px;top:-30px;font-size:78px;line-height:1;transform:rotate(8deg);filter:drop-shadow(0 12px 16px rgba(0,0,0,.4))}
+.gcard .kick{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.24);border-radius:999px;padding:4px 11px}
+.gcard h2{font-size:29px;line-height:1.16}
+.gsub{font-size:14px;opacity:.92}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .choices.three{grid-template-columns:repeat(3,1fr)}
-.choice{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 10px;font-weight:700;line-height:1.3;min-height:64px;overflow-wrap:anywhere}
-.choice:hover{border-color:var(--rose)}
+.choice{background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-lg);padding:18px 10px;font-weight:800;font-family:var(--display);font-size:16px;line-height:1.25;min-height:72px;overflow-wrap:anywhere;box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .1s ease}
+.choice:hover{border-color:var(--accent)}
+.choice:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 .reveal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
 .rv span{font-size:11px;font-weight:800;color:var(--faint);text-transform:uppercase;letter-spacing:.08em}
 .rv b{font-weight:600}
-.verdict{text-align:center;font-weight:700;color:var(--muted)}
+.verdict{text-align:center;font-weight:800;color:var(--muted);font-family:var(--display);font-size:17px}
 .verdict.ok{color:var(--mint)}
-.score{display:flex;justify-content:center;gap:10px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}
-.score b{color:var(--fg);font-family:var(--display);font-size:20px}
+.score{display:flex;justify-content:center;gap:10px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted);align-items:center}
+.score b{color:var(--fg);font-family:var(--display);font-size:22px}
 .wait{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;background:var(--surface);border-radius:var(--r-md);padding:12px 14px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);animation:pulse 1.4s infinite}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);animation:pulse 1.4s infinite;flex:none}
 @keyframes pulse{50%{opacity:.3}}
-@media (prefers-reduced-motion:reduce){.dot{animation:none}.mode,.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}.mode,.btn,.choice{transition:none}}
 
 /* défis */
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.chips button{flex:none;border-radius:999px;padding:8px 14px;background:var(--surface-2);border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--muted)}
-.chips button.on{background:var(--fg);color:var(--bg)}
+.chips button{flex:none;border-radius:999px;padding:9px 15px;background:var(--surface-2);border:1px solid var(--line);font-weight:800;font-size:13px;color:var(--muted)}
+.chips button.on{background:linear-gradient(180deg,var(--accent-hi),var(--accent));color:#fff;border-color:transparent}
 .dlist{display:flex;flex-direction:column;gap:8px}
 .ditem{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 12px 12px 14px}
 .ditem p{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
-.recv{background:linear-gradient(150deg,#ff4f8b,#a72a87);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:10px}
+.recv{background:linear-gradient(160deg,#ec4fe0,#8f1aa5);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 16px 34px -20px rgba(236,79,224,.9)}
 .recv .kicker{opacity:.9}
-.recv h3{font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.recv h3{font-size:21px;line-height:1.25;overflow-wrap:anywhere}
 .recv .ta{background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.2)}
-.recv .ta::placeholder{color:rgba(255,255,255,.6)}
+.recv .ta::placeholder{color:rgba(255,255,255,.65)}
 .pill{font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .pill.wait{background:rgba(255,181,71,.15);color:var(--amber)}
 .pill.done{background:rgba(94,224,180,.15);color:var(--mint)}
@@ -197,55 +233,57 @@ p{margin:0}
 .x{color:var(--faint);font-size:18px;padding:2px 6px}
 .proof{font-size:13px;color:var(--muted);font-style:italic}
 
-/* settings */
+/* réglages */
 .field{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
 .field label{font-size:12px;font-weight:700;color:var(--muted)}
-.field input,.field select{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;width:100%;min-width:0}
+.field input,.field select{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 12px;width:100%;min-width:0}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:400px){.fields{grid-template-columns:1fr}}
 .hist{display:flex;flex-direction:column;gap:10px}
-.hq{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;display:flex;flex-direction:column;gap:8px}
-.hq h3{font-size:16px;font-family:var(--body);font-weight:700}
+.hq{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;display:flex;flex-direction:column;gap:8px}
+.hq h3{font-size:17px}
 .hq .ans{background:var(--bg-2)}
 .hq .ans span{color:var(--faint)}
-.hq time{font-size:12px;color:var(--faint)}
+.hq time{font-size:12px;color:var(--faint);font-weight:700;text-transform:capitalize}
+.hq .btn{align-self:flex-start}
 
-/* picker / loading */
+/* choix du prénom, chargement */
 .center{min-height:60vh;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
-.center h1{font-size:42px;font-style:italic}
+.center h1{font-size:46px}
 .center p{color:var(--muted)}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pick button{border-radius:var(--r-lg);padding:22px 10px;font-family:var(--display);font-size:24px;font-weight:700;color:#fff}
-.pick .pa{background:linear-gradient(150deg,#ff5d8c,#c22a6f)}
-.pick .pb{background:linear-gradient(150deg,#9a7bff,#5b3fd1)}
+.pick button{border-radius:var(--r-lg);padding:24px 10px;font-family:var(--display);font-size:24px;font-weight:800;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.pick .pa{background:linear-gradient(150deg,#a78bfa,#6d28d9)}
+.pick .pb{background:linear-gradient(150deg,#ff7ab6,#c0136a)}
 
-/* tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-top:24px;background:linear-gradient(to top,var(--bg) 55%,transparent);pointer-events:none}
-.tabs nav{pointer-events:auto;display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.tabs a{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 14px;border-radius:999px;color:var(--faint);text-decoration:none;font-size:11px;font-weight:700;position:relative}
-.tabs a span{font-size:18px;line-height:1.1}
-.tabs a.on{background:var(--rose);color:#fff}
-.tabs a i{position:absolute;top:3px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--amber)}
-@media (max-width:440px){.top{gap:8px}.top h1{font-size:18px}.streak{padding:5px 9px}}
-/* site autonome */
+/* barre d'onglets */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-top:28px;background:linear-gradient(to top,var(--bg) 50%,rgba(19,10,32,0));pointer-events:none}
+.tabs nav{pointer-events:auto;display:flex;gap:4px;background:#241838;border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.tabs a{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;min-width:56px;padding:0 14px;border-radius:999px;color:var(--faint);text-decoration:none;font-size:13px;font-weight:800;font-family:var(--display);position:relative;transition:background .15s ease}
+.tabs a svg{width:23px;height:23px;flex:none}
+.tabs a .lb{display:none}
+.tabs a.on{background:linear-gradient(180deg,var(--accent-hi),var(--accent));color:#fff;padding:0 18px}
+.tabs a.on .lb{display:inline}
+.tabs a i{position:absolute;top:6px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--amber);border:2px solid #241838}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:11px 16px;border-radius:16px;font-weight:700;font-size:14px;z-index:30;max-width:min(92vw,440px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);cursor:pointer}
+
+/* connexion */
 .auth .card{text-align:left;gap:14px}
 .auth-err{color:#ffb3c6;font-size:14px;font-weight:600}
-.media-ph{display:grid;place-items:center;min-height:120px;width:240px;max-width:100%;color:var(--faint);font-size:13px;border:1px dashed var(--line)}
-.push-card{border-color:rgba(255,181,71,.45);background:linear-gradient(150deg,#2a1d33,#22172a)}
-.push-card b{font-size:16px}
+.push-card{border-color:rgba(255,181,71,.45);background:linear-gradient(150deg,#33214f,#22153a)}
+.push-card b{font-size:16px;font-family:var(--display)}
+
 /* notifications */
-.bell{position:relative;width:38px;height:38px;flex:none;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
-.bell i{position:absolute;top:-5px;right:-5px;background:var(--rose);color:#fff;font-style:normal;font-size:11px;font-weight:800;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px;font-variant-numeric:tabular-nums}
 .nlist{display:flex;flex-direction:column;gap:8px}
 .nitem{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;text-align:left;width:100%}
 .nitem .ic{font-size:22px;flex:none}
 .nitem p{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
 .nitem small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
-.nitem.new{border-color:rgba(255,93,140,.55);background:#2a1726}
-.nitem.new::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--rose);flex:none}
-.toast{cursor:pointer}
+.nitem.new{border-color:rgba(212,60,232,.55);background:#2d1846}
+.nitem.new::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+
 /* conversation */
-.daily.compact{padding:16px;gap:10px;border-radius:22px}
+.daily.compact{padding:16px;gap:10px;border-radius:var(--r-lg)}
 .daily.compact h2{font-size:20px}
 .chat{padding-block:4px}
 .chat-empty{text-align:center;padding:18px 8px}
@@ -253,22 +291,23 @@ p{margin:0}
 .crow{display:flex;gap:8px;align-items:flex-end}
 .crow .ta{min-height:46px;max-height:140px;flex:1;min-width:0}
 body.in-chat .app{padding-bottom:0}
-.daily .btn .nb{background:#fff;color:var(--rose);border-radius:999px;font-size:12px;padding:1px 8px}
-.hq .btn{align-self:flex-start}
-/* media */
+
+/* fichiers */
 .media{display:block;margin-top:8px;border-radius:14px;max-width:100%;max-height:340px;background:rgba(0,0,0,.25)}
 audio.media{width:100%;max-width:280px;height:40px;background:none}
 .note.me audio.media{margin-left:auto}
+.media-ph{display:grid;place-items:center;min-height:120px;width:240px;max-width:100%;color:var(--faint);font-size:13px;border:1px dashed var(--line)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
-.attach{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;position:relative}
+.attach{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;position:relative;align-self:flex-start}
 .attach:focus-within{outline:2px solid var(--amber);outline-offset:2px}
 .recv .attach{color:#fff;border-color:rgba(255,255,255,.45)}
 .att{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .att-prev{position:relative;align-self:flex-start;max-width:100%}
 .att-prev .media{margin-top:0;max-height:180px}
 .att-prev .x{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:28px;height:28px;padding:0;display:grid;place-items:center}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:30;max-width:min(92vw,440px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+@media (max-width:420px){.top{gap:9px}.top h1{font-size:19px}.ptitle h1{font-size:30px}.mode{min-height:220px}.mode .emo{font-size:62px}}
 </style>
+
 
 <div class="app">
   <header class="top" id="top"></header>
@@ -277,305 +316,10 @@ audio.media{width:100%;max-width:280px;height:40px;background:none}
 <div class="tabs" id="tabs"></div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="content.js"></script>
 <script>
 /* ---------------- Contenu ---------------- */
 const DEF = {a:"Curtis", b:"Justine"};
-
-const DAILY = [
-"En trois mots, comment me décrirais-tu à quelqu'un qui ne me connaît pas ?",
-"Quel moment avec moi aimerais-tu revivre exactement pareil ?",
-"Qu'est-ce qui t'a fait sourire aujourd'hui ?",
-"Quelle petite habitude chez moi te fait craquer ?",
-"Si on se retrouvait ce soir, qu'est-ce qu'on ferait en premier ?",
-"Quelle chanson te fait penser à nous en ce moment ?",
-"De quoi as-tu besoin de ma part cette semaine ?",
-"Qu'est-ce que tu n'oses jamais me demander ?",
-"Quel endroit du monde veux-tu absolument découvrir avec moi ?",
-"Qu'est-ce qui te manque le plus quand on est loin ?",
-"Quand t'es-tu senti·e le plus fier·e de toi récemment ?",
-"Décris notre journée parfaite, du réveil au coucher.",
-"Quel est ton plus beau souvenir d'enfance ?",
-"Qu'as-tu appris sur toi depuis qu'on est ensemble ?",
-"Quelle est la chose la plus romantique qu'on ait faite ?",
-"Si tu pouvais me téléporter près de toi pour une heure, ce serait quand ?",
-"Quel film ou quelle série veux-tu qu'on regarde ensemble ?",
-"Qu'est-ce qui te stresse en ce moment, et comment je peux t'aider ?",
-"Quel petit rituel aimerais-tu qu'on crée tous les deux ?",
-"Quel plat veux-tu qu'on cuisine ensemble la prochaine fois ?",
-"À quoi ressemble notre chez-nous dans cinq ans ?",
-"Quel compliment t'a le plus touché·e dans ta vie ?",
-"Qu'est-ce qui te fait te sentir aimé·e, concrètement ?",
-"Quelle a été ta première impression de moi, honnêtement ?",
-"Quel défi aimerais-tu qu'on relève ensemble cette année ?",
-"Quelle odeur ou quel son te fait penser à moi ?",
-"Si on avait un jour de congé ensemble demain, on ferait quoi ?",
-"Qu'est-ce que tu admires chez moi sans me le dire assez ?",
-"Quel est ton rêve le plus fou ?",
-"Raconte-moi un détail de ta journée que personne d'autre ne connaît.",
-"Quelle tradition aimerais-tu qu'on garde pour notre future famille ?",
-"Qu'est-ce qui t'a fait rire aux larmes dernièrement ?",
-"À quel moment as-tu su que tu tenais vraiment à moi ?",
-"Quelle surprise te ferait vraiment plaisir ?",
-"Que voudrais-tu que je sache sur toi et que je n'ai pas encore compris ?",
-"Quelle est la chose la plus courageuse que tu aies faite ?",
-"Comment te sens-tu dans notre couple en ce moment, sur 10, et pourquoi ?",
-"Écris-moi une phrase que je pourrai relire les jours difficiles.",
-"Qu'est-ce qui rendrait nos appels encore meilleurs ?",
-"Quelle est la première chose que tu veux faire à nos prochaines retrouvailles ?"
-];
-
-const TYPE_LABEL = {talk:"Cartes à deux", who:"Votez à deux", ab:"Choix", light:"Feu vert ?", quiz:"Quiz"};
-
-const SECTIONS = [
-  {id:"start", title:"Pour commencer", sub:"Des questions légères pour se lancer."},
-  {id:"couple", title:"En couple", sub:"Pour se connaître encore mieux."},
-  {id:"date", title:"Rendez-vous", sub:"À jouer en appel vidéo ou par messages."},
-  {id:"hot", title:"Piment", sub:"Questions et choix coquins, pour adultes uniquement.", spicy:true}
-];
-
-const MODES = [
-{id:"etincelle", sec:"start", type:"talk", emoji:"😏", name:"Étincelle", tag:"Questions de flirt pour se faire rougir.", grad:"linear-gradient(140deg,#ff6a88 0%,#c7368f 100%)", items:[
-"Qu'est-ce que tu as remarqué en premier chez moi ?",
-"Quelle tenue de moi préfères-tu ?",
-"Si tu devais me draguer pour la première fois aujourd'hui, tu dirais quoi ?",
-"Quel est mon sourire que tu préfères, et quand est-ce que je le fais ?",
-"Note mon dernier selfie sur 10 et justifie ta note.",
-"Quel surnom secret m'as-tu déjà donné dans ta tête ?",
-"Quelle partie de mon visage pourrais-tu regarder des heures ?",
-"Quel message de moi t'a fait le plus d'effet ?",
-"Décris notre premier baiser avec trois émojis.",
-"Où rêves-tu qu'on s'embrasse ?",
-"Qu'est-ce que je fais de séduisant sans m'en rendre compte ?",
-"Si on se croisait dans un bar sans se connaître, tu viendrais me parler ?",
-"Quelle chanson mettrais-tu pour un slow avec moi ?",
-"Un compliment sur moi que tu n'as jamais osé dire ?",
-"Ta photo de moi préférée, c'est laquelle ?",
-"À quel moment m'as-tu trouvé·e irrésistible ?"]},
-{id:"minuit", sec:"start", type:"talk", emoji:"🌙", name:"Minuit", tag:"Les vraies confidences, celles du soir.", grad:"linear-gradient(160deg,#3d3a8f 0%,#1c1838 100%)", items:[
-"Qu'est-ce qui t'empêche de dormir en ce moment ?",
-"Quelle peur n'as-tu jamais avouée à personne ?",
-"Quel souvenir te rend nostalgique ce soir ?",
-"De quoi es-tu le plus reconnaissant·e cette année ?",
-"Quelle version de toi-même aimerais-tu devenir ?",
-"Quand t'es-tu senti·e seul·e pour la dernière fois ?",
-"Qu'est-ce que tu regrettes de ne pas avoir dit à quelqu'un ?",
-"Quel est ton secret le plus léger… et le plus lourd ?",
-"Qu'est-ce qui te fait te sentir en sécurité avec moi ?",
-"Quel rêve as-tu abandonné, et pourquoi ?",
-"À quel moment de ta vie as-tu le plus changé ?",
-"Qu'aimerais-tu que je comprenne sans avoir à l'expliquer ?",
-"Qu'est-ce qui est le plus difficile pour toi dans la distance ?",
-"Si ce soir était le dernier avant longtemps, que me dirais-tu ?",
-"Quelle pensée tourne dans ta tête avant de t'endormir ?"]},
-{id:"quidenous", sec:"start", type:"who", emoji:"👀", name:"Qui de nous deux ?", tag:"Votez chacun de votre côté, puis comparez.", grad:"linear-gradient(140deg,#ff9a8b 0%,#ff6a88 55%,#ff99ac 100%)", items:[
-"Qui est le plus jaloux des deux ?",
-"Qui s'excuse en premier après une dispute ?",
-"Qui est le plus souvent en retard ?",
-"Qui a dit « je t'aime » en premier ?",
-"Qui pleure devant les films ?",
-"Qui mange le plus ?",
-"Qui est le plus têtu ?",
-"Qui serait le parent le plus strict ?",
-"Qui envoie le plus de messages ?",
-"Qui ronfle ?",
-"Qui organiserait le meilleur voyage ?",
-"Qui est de pire humeur au réveil ?",
-"Qui survivrait le plus longtemps sur une île déserte ?",
-"Qui est le plus romantique ?",
-"Qui dépense le plus ?",
-"Qui a craqué en premier ?",
-"Qui raconte les pires blagues ?",
-"Qui est le plus câlin ?"]},
-
-{id:"racines", sec:"couple", type:"talk", emoji:"🫶", name:"Racines", tag:"Les sujets qui comptent, sans détour.", grad:"linear-gradient(150deg,#b3264f 0%,#5e1233 100%)", items:[
-"Qu'est-ce que l'amour veut dire pour toi, concrètement ?",
-"De quoi as-tu besoin quand tu es triste ?",
-"Qu'est-ce que tes parents t'ont appris sur le couple, en bien ou en mal ?",
-"Comment préfères-tu recevoir de l'amour : mots, gestes, temps passé, cadeaux, attentions ?",
-"Qu'est-ce qu'on fait de mieux ensemble ?",
-"Qu'est-ce qu'on pourrait améliorer tous les deux ?",
-"Comment imagines-tu notre vie quand on ne sera plus à distance ?",
-"Où veux-tu vivre dans dix ans ?",
-"Qu'est-ce qui pourrait te faire douter de nous ?",
-"Comment aimes-tu qu'on gère une dispute ?",
-"Qu'est-ce qui compte le plus pour toi : carrière, famille, liberté, sécurité ?",
-"Quelle promesse aimerais-tu qu'on se fasse ?",
-"Veux-tu des enfants ? Combien, et quand ?",
-"Qu'est-ce que la fidélité veut dire pour toi ?",
-"Comment savoir qu'on est sur la bonne voie, selon toi ?",
-"Qu'est-ce que tu n'accepterais jamais dans un couple ?"]},
-{id:"souvenirs", sec:"couple", type:"talk", emoji:"📸", name:"Souvenirs", tag:"Revivez vos plus beaux moments à deux.", grad:"linear-gradient(150deg,#9c7bff 0%,#5a3fc0 100%)", items:[
-"Raconte notre première rencontre de ton point de vue.",
-"Quel est le premier message de moi dont tu te souviens ?",
-"Quel est notre meilleur fou rire ?",
-"Quel est le moment le plus gênant qu'on ait vécu ensemble ?",
-"Quel cadeau de moi gardes-tu précieusement ?",
-"Quelle est notre plus belle sortie ou notre plus beau voyage jusqu'ici ?",
-"Quand as-tu ressenti le plus de manque ?",
-"Quel est le meilleur repas qu'on ait partagé ?",
-"Une photo de nous qui raconte une histoire : laquelle, et pourquoi ?",
-"Notre première dispute : c'était à propos de quoi, et qu'en as-tu retenu ?",
-"Quand as-tu été le plus fier·e de moi ?",
-"Quel est le plus beau moment de nos retrouvailles ?",
-"Quelle chanson est liée à un souvenir de nous ?",
-"Quel jour banal avec moi t'a marqué·e ?",
-"Qu'as-tu pensé la première fois qu'on s'est endormis ensemble ?"]},
-{id:"quiz", sec:"couple", type:"quiz", emoji:"🔍", name:"Tu me connais ?", tag:"L'un répond pour soi, l'autre devine. Qui marque le plus ?", grad:"linear-gradient(150deg,#1fb8a6 0%,#106e7a 100%)", items:[
-"Quel est le plat préféré de {X} ?",
-"Quelle est la plus grande peur de {X} ?",
-"Quel métier {X} voulait-il·elle faire enfant ?",
-"Quelle est la série préférée de {X} ?",
-"Que commande {X} au café ?",
-"Quel est le pire défaut de {X}, selon {X} ?",
-"Quel pays {X} rêve-t-il·elle de visiter ?",
-"Quelle chanson {X} écoute-t-il·elle en boucle en ce moment ?",
-"Quelle est la couleur préférée de {X} ?",
-"Qui est la personne la plus proche de {X}, à part toi ?",
-"Qu'est-ce qui met {X} de mauvaise humeur à coup sûr ?",
-"Quel super-pouvoir {X} choisirait-il·elle ?",
-"Quel est le dessert préféré de {X} ?",
-"À quelle heure {X} se couche-t-il·elle un soir normal ?",
-"Quel est le plus beau souvenir d'enfance de {X} ?",
-"Quel animal {X} aimerait-il·elle avoir ?"]},
-{id:"tupreferes", sec:"couple", type:"ab", emoji:"🤔", name:"Tu préfères ?", tag:"Des choix absurdes pour rire ensemble.", grad:"linear-gradient(150deg,#ffb547 0%,#f0743e 100%)", items:[
-"Un week-end à la montagne || Un week-end à la plage",
-"Un appel vidéo de 3 heures || 30 vocaux dans la journée",
-"Cuisiner ensemble || Commander et regarder un film",
-"Voyager dans le passé || Voyager dans le futur",
-"Une soirée karaoké || Une soirée jeux de société",
-"Ne plus jamais manger de chocolat || Ne plus jamais manger de fromage",
-"Vivre en ville || Vivre à la campagne",
-"Une surprise organisée par l'autre || Un plan préparé à deux",
-"Se lever à 5 h tous les jours || Se coucher à 4 h tous les jours",
-"Lire mes pensées pendant un jour || Que je lise les tiennes",
-"Un road trip sans plan || Un voyage tout organisé",
-"Un chien || Un chat",
-"Danser comme un pro || Chanter comme une star",
-"Petit-déjeuner au lit || Dîner aux chandelles",
-"Un tatouage assorti || Des bagues assorties",
-"Revivre notre premier rendez-vous || Voir notre vie dans 10 ans",
-"Être invisible || Pouvoir voler",
-"Se réconcilier par écrit || Se réconcilier de vive voix"]},
-
-{id:"feuvert", sec:"date", type:"light", emoji:"🚦", name:"Feu vert ?", tag:"OK ou pas OK ? Comparez vos limites dans le couple.", grad:"linear-gradient(150deg,#2bb673 0%,#127a63 100%)", items:[
-"Regarder le téléphone de l'autre sans demander",
-"Garder contact avec un ou une ex",
-"Sortir en boîte sans l'autre",
-"Partager nos mots de passe",
-"Dormir chez un ami ou une amie quand on est loin",
-"Raconter nos disputes à nos amis",
-"Liker les photos d'un inconnu ou d'une inconnue très attirant·e",
-"Annuler un appel prévu pour une sortie",
-"Avoir un compte bancaire commun",
-"Publier des photos de nous sur les réseaux",
-"Partir en vacances sans l'autre",
-"Se raconter nos anciens crushs",
-"Débarquer chez l'autre sans prévenir",
-"Rester fâché·e toute une nuit",
-"Partager notre localisation en permanence",
-"Parler d'argent dès maintenant"]},
-{id:"projets", sec:"date", type:"talk", emoji:"🗺️", name:"Nos projets", tag:"Écrivez chacun votre version de l'avenir, puis comparez.", grad:"linear-gradient(150deg,#4aa8ff 0%,#3456c9 100%)", items:[
-"Notre prochain rendez-vous : où, quand, quoi ?",
-"La première chose qu'on achète quand on vivra ensemble ?",
-"Trois choses à faire ensemble avant la fin de l'année.",
-"Le nom de notre futur animal de compagnie ?",
-"La ville où on s'installe, et pourquoi ?",
-"Notre voyage de rêve, budget illimité.",
-"Une tradition à créer pour Noël ou nos anniversaires.",
-"Comment on fête nos 10 ans ensemble ?",
-"Un projet un peu fou qu'on pourrait faire à deux ?",
-"Notre routine du dimanche quand on sera réunis.",
-"Quel objectif perso veux-tu que je t'aide à atteindre ?",
-"Une compétence qu'on pourrait apprendre ensemble."]},
-
-{id:"fievre", sec:"hot", type:"ab", emoji:"🔥", name:"Fièvre", tag:"Des choix qui font monter la température.", grad:"linear-gradient(150deg,#ff4e3a 0%,#b3123e 100%)", items:[
-"Des baisers lents || Des baisers passionnés",
-"Lumière allumée || Lumière éteinte",
-"Le matin au réveil || Tard dans la nuit",
-"Prendre les commandes || Se laisser guider",
-"Un massage complet || Un bain à deux",
-"Des mots doux à l'oreille || Des mots osés par message",
-"Une lingerie qui surprend || Rien du tout",
-"La douche || Le canapé",
-"Faire monter la tension pendant des heures || Un moment improvisé et intense",
-"Un strip-tease || Un slow très collé",
-"Les yeux bandés || Les mains attachées (tout doucement)",
-"Envoyer une photo osée || En recevoir une",
-"Un week-end sans sortir de la chambre || Une nuit d'hôtel surprise",
-"Des sous-entendus toute la journée || Une invitation directe",
-"Un jeu de rôle || Rester simplement nous-mêmes"]},
-{id:"couette", sec:"hot", type:"talk", emoji:"🍑", name:"Sous la couette", tag:"Dis-moi tout de ce qui te plaît vraiment.", grad:"linear-gradient(150deg,#d43fa8 0%,#6a1a6f 100%)", items:[
-"Quel est ton souvenir le plus chaud avec moi ?",
-"Qu'est-ce qui t'allume instantanément chez moi ?",
-"Quel fantasme aimerais-tu me confier ?",
-"Où as-tu le plus envie qu'on se retrouve seuls ?",
-"Quelle partie de mon corps préfères-tu ?",
-"Qu'aimerais-tu que je fasse plus souvent ?",
-"Quelle tenue aimerais-tu me voir porter ?",
-"Décris la nuit parfaite de nos prochaines retrouvailles.",
-"Quel message de ma part te ferait rougir au travail ?",
-"Qu'est-ce qui te fait le plus d'effet : ma voix, mon regard ou mes mains ?",
-"Qu'est-ce que tu n'as jamais essayé et qui te tente ?",
-"À quel moment as-tu eu le plus envie de moi à distance ?",
-"Tu préfères qu'on parle de nos envies avant, ou qu'on improvise ?",
-"Raconte un rêve coquin que tu as fait de moi.",
-"Où préfères-tu être embrassé·e ?"]},
-{id:"envies", sec:"hot", type:"light", emoji:"🫦", name:"Envies", tag:"Partant, à discuter ou non ? Vos limites, sans gêne.", grad:"linear-gradient(150deg,#e8335a 0%,#7a0f3a 100%)", items:[
-"S'envoyer des photos sexy",
-"Un appel vidéo coquin",
-"Les jeux de rôle",
-"Les yeux bandés",
-"Un massage qui dérape",
-"Faire l'amour ailleurs que dans la chambre",
-"Utiliser des jouets",
-"Des messages osés pendant la journée de travail",
-"Un strip-tease en visio",
-"Se raconter nos fantasmes en détail",
-"Les menottes en fourrure",
-"Un week-end sans vêtements",
-"Lire un texte érotique à voix haute",
-"Essayer une nouvelle position par mois"]}
-];
-
-const DEFIS = {
-  tendre:{label:"Tendres", items:[
-    "Envoie-moi un vocal de 30 secondes pour me dire ce que tu aimes chez moi.",
-    "Écris-moi une lettre, même courte, et envoie-m'en la photo.",
-    "Envoie une photo de ce que tu vois, là, maintenant.",
-    "Fais une playlist de 5 chansons qui parlent de nous.",
-    "Dessine-nous en 2 minutes et envoie le dessin.",
-    "Fais-moi livrer une petite surprise.",
-    "Dis-moi trois choses pour lesquelles tu me remercies.",
-    "Envoie un selfie avec ton plus beau sourire."]},
-  distance:{label:"À distance", items:[
-    "Regardons le même film en même temps ce soir, appel ouvert.",
-    "Cuisinons la même recette en visio.",
-    "Fais-moi visiter ton quartier en appel vidéo.",
-    "Endormons-nous en appel ce soir.",
-    "Jouons ensemble à un jeu en ligne pendant 30 minutes.",
-    "Écrivons chacun ce qu'on fera aux retrouvailles, puis comparons.",
-    "Commandons le même repas à la même heure : dîner en visio.",
-    "Prends le coucher de soleil en photo chez toi, je fais pareil."]},
-  fun:{label:"Fous rires", items:[
-    "Imite-moi en vocal pendant 20 secondes.",
-    "Envoie ta photo d'enfance la plus gênante.",
-    "Chante le refrain de notre chanson en vocal.",
-    "Fais-moi une déclaration d'amour avec l'accent de ton choix.",
-    "Raconte ta journée façon documentaire animalier.",
-    "Mime un film en vidéo, je dois deviner lequel.",
-    "Envoie une vidéo de 15 secondes de ta meilleure danse."]},
-  ose:{label:"Osés 🔥", spicy:true, items:[
-    "Envoie-moi un message qui me fera rougir.",
-    "Envoie une photo de ta tenue de ce soir… ou de ce qu'il en reste.",
-    "Décris-moi en vocal ce que tu me ferais si j'étais là.",
-    "Choisis ce que je porterai pendant notre prochain appel vidéo.",
-    "Envoie un vocal chuchoté de 20 secondes, rien que pour moi.",
-    "Écris le scénario de nos retrouvailles, version sans censure.",
-    "Appel vidéo ce soir : tu as le droit de me donner trois consignes.",
-    "Envoie la photo d'un détail de toi que j'adore."]}
-};
-
-const MOODS = [["😊","Joyeux·se"],["😌","Calme"],["🥰","Amoureux·se"],["🥺","Tu me manques"],["😴","Fatigué·e"],["😔","Un peu triste"],["😤","Stressé·e"],["🔥","Coquin·e"]];
 
 const TZS = [["Europe/Paris","Paris"],["Europe/Brussels","Bruxelles"],["Europe/Zurich","Genève"],["Europe/London","Londres"],["Europe/Lisbon","Lisbonne"],["Africa/Casablanca","Casablanca"],["Africa/Algiers","Alger"],["Africa/Tunis","Tunis"],["Africa/Dakar","Dakar"],["Africa/Abidjan","Abidjan"],["Africa/Douala","Douala"],["Africa/Kinshasa","Kinshasa"],["Africa/Lubumbashi","Lubumbashi"],["Indian/Reunion","La Réunion"],["Indian/Mauritius","Maurice"],["America/Toronto","Montréal / Toronto"],["America/New_York","New York"],["America/Chicago","Chicago"],["America/Los_Angeles","Los Angeles"],["America/Port-au-Prince","Port-au-Prince"],["America/Martinique","Martinique"],["America/Guadeloupe","Guadeloupe"],["America/Cayenne","Cayenne"],["America/Sao_Paulo","São Paulo"],["Asia/Dubai","Dubaï"],["Asia/Shanghai","Shanghai"],["Asia/Tokyo","Tokyo"],["Australia/Sydney","Sydney"],["Pacific/Tahiti","Tahiti"],["Pacific/Noumea","Nouméa"]];
 
@@ -593,7 +337,15 @@ const initial = s => (nm(s).trim()[0]||"?").toUpperCase();
 
 /* ---------------- Dates & heures ---------------- */
 const dayKey = () => new Date().toISOString().slice(0,10);
-const dailyIdx = day => Math.floor(Date.parse(day+"T00:00:00Z")/864e5) % DAILY.length;
+/* Avant DAILY_START : ancienne rotation sur les 40 premières questions.
+   Ensuite : les nouvelles questions défilent dans l'ordre, sans répétition pendant ~6 mois. */
+const dailyIdx = day => {
+  const t=Date.parse(day+"T00:00:00Z"), s=Date.parse(DAILY_START+"T00:00:00Z");
+  if(t<s)return Math.floor(t/864e5)%DAILY_FIRST_NEW;
+  return (DAILY_FIRST_NEW+Math.round((t-s)/864e5))%DAILY.length;
+};
+const dayQ = day => {const d=S.history.find(x=>x.day===day);return DAILY[d&&typeof d.q==="number"&&DAILY[d.q]?d.q:dailyIdx(day)]};
+const dayNumber = day => {const days=S.history.map(x=>x.day).concat([day]).sort();return Math.round((Date.parse(day)-Date.parse(days[0]))/864e5)+1};
 function frDate(day){return new Date(day+"T12:00:00Z").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}
 function nextAt(){const d=new Date();d.setUTCHours(24,0,0,0);return d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 function localTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Paris"}catch(e){return "Europe/Paris"}}
@@ -816,6 +568,7 @@ function render(){
   else if(!S.slot)html+=viewPick();
   else if(!S.loaded&&!S.stale)html+=`<div class="center"><h1>You &amp; I</h1><p>Chargement de votre espace…</p></div>`;
   else if(S.notif)html+=viewNotif();
+  else if(S.convs)html+=viewConvs();
   else if(S.chat)html+=viewChat();
   else if(S.game)html+=viewGame();
   else html+=({accueil:viewHome,jeux:viewGames,defis:viewDefis,nous:viewNous}[S.tab]||viewHome)();
@@ -828,14 +581,20 @@ function render(){
   if(fid){const el=document.getElementById(fid);if(el&&el!==document.activeElement){el.focus({preventScroll:true});if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
 
+const ICONS={
+  home:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.5.8-1.3 2.3-2.5 4.4-2.5 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>',
+  cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="11" height="15" rx="2.5" transform="rotate(-10 9 13.5)"/><rect x="9.5" y="3" width="11" height="15" rx="2.5" fill="currentColor" fill-opacity=".25"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+  us:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="3.2"/><circle cx="16" cy="9.5" r="2.7"/><path d="M2.8 19.5c.8-3.2 3-5 5.7-5s4.9 1.8 5.7 5M14.2 14.6c.6-.2 1.2-.3 1.8-.3 2.3 0 4.2 1.5 4.9 4.2"/></svg>'
+};
+
 function renderTop(){
   const t=document.getElementById("top");
   if(!S.slot){t.innerHTML="";return}
-  const st=streak();
+  const n=unreadActs();
   t.innerHTML=`<div class="avs"><span class="av a">${esc(initial("a"))}</span><span class="av b">${esc(initial("b"))}</span></div>
   <h1>${esc(nm("a"))} &amp; ${esc(nm("b"))}</h1>
-  <span class="streak" title="Jours d'affilée où vous avez répondu tous les deux à la question du jour">🔥 ${st}</span>
-  <button class="bell" data-act="notif" aria-label="Notifications${unreadActs()?", "+unreadActs()+" non lues":""}"><span aria-hidden="true">🔔</span>${unreadActs()?`<i>${unreadActs()>9?"9+":unreadActs()}</i>`:""}</button>`;
+  <button class="bell" data-act="notif" aria-label="Notifications${n?", "+n+" non lues":""}"><span aria-hidden="true">🔔</span>${n?`<i>${n>9?"9+":n}</i>`:""}</button>`;
 }
 function renderTabs(){
   const t=document.getElementById("tabs");
@@ -844,18 +603,38 @@ function renderTabs(){
   const pendH=unread(dayKey())>0;
   const pendD=S.challenges.some(c=>c.to===me&&c.status==="sent");
   const pendG=MODES.some(m=>waiting(m));
-  const tab=(id,ic,lab,dot)=>`<a href="#${id}" class="${S.tab===id&&!S.game?"on":""}"${S.tab===id&&!S.game?' aria-current="page"':""}><span aria-hidden="true">${ic}</span>${lab}${dot?"<i></i>":""}</a>`;
-  t.innerHTML=`<nav aria-label="Navigation">${tab("accueil","♥","Accueil",pendH)}${tab("jeux","🃏","Jeux",pendG)}${tab("defis","🎯","Défis",pendD)}${tab("nous","✦","Nous")}</nav>`;
+  const on=id=>S.tab===id&&!S.game&&!S.convs&&!S.notif;
+  const tab=(id,ic,lab,dot)=>`<a href="#${id}" class="${on(id)?"on":""}" aria-label="${lab}"${on(id)?' aria-current="page"':""}>${ic}<span class="lb">${lab}</span>${dot?"<i></i>":""}</a>`;
+  t.innerHTML=`<nav aria-label="Navigation">${tab("accueil",ICONS.home,"Accueil",pendH)}${tab("jeux",ICONS.cards,"Jeux",pendG)}${tab("defis",ICONS.target,"Défis",pendD)}${tab("nous",ICONS.us,"Nous")}</nav>`;
 }
 
 function viewPick(){
   return `<div class="center"><h1>You &amp; I</h1><p>Votre espace à deux, même à distance.<br>Pour commencer, qui es-tu ?</p>
   <div class="pick"><button class="pa" data-act="pick" data-v="a">${esc(nm("a"))}</button><button class="pb" data-act="pick" data-v="b">${esc(nm("b"))}</button></div>
-  <p class="hint">Ce choix est mémorisé sur cet appareil. Vous pourrez changer les prénoms dans l'onglet Nous.</p></div>`;
+  <p class="hint">Vous pourrez changer les prénoms dans l'onglet Nous.</p></div>`;
 }
 
 /* ----- Accueil ----- */
-function viewHome(){return pushCard(true)+distanceCard()+dailyCard()+`<div class="duo">${defiTile()}${gameTile()}</div>`+moodRow()+notesBlock()}
+function greeting(){
+  const h=new Date().getHours(), ot=nm(other(S.slot)), cd=dayDiff((S.couple||{}).reunion);
+  if(cd===0)return "C'est le grand jour, vous vous retrouvez 💜";
+  if(cd!==null&&cd>0&&cd<=3)return `Plus que ${cd} dodo${cd>1?"s":""} avant de revoir ${ot} 🥹`;
+  if(h<5)return `Tu devrais dormir… ou écrire à ${ot} 🌙`;
+  if(h<11)return `Bonjour ! ${ot} pense sûrement à toi ☀️`;
+  if(h<14)return "Bon appétit, vous deux 🍽️";
+  if(h<18)return `Un petit mot pour ${ot} cet après-midi ?`;
+  if(h<22)return "Profitez de votre soirée 💜";
+  return `Bonne nuit à vous deux, fais de beaux rêves 🌙`;
+}
+function viewHome(){
+  return pushCard(true)
+   +`<div class="greet"><p class="bubble">${esc(greeting())}</p><span class="duo-emo" aria-hidden="true">💑</span></div>`
+   +dailyCard()
+   +`<section class="sec"><div class="sec-h"><h2>À deux, aujourd'hui</h2></div><div class="duo">${defiTile()}${gameTile()}</div>${moodRow()}</section>`
+   +`<section class="sec"><div class="sec-h"><h2>Vous deux</h2><p>Vos heures, vos jours ensemble, vos retrouvailles.</p></div>${distanceCard()}</section>`
+   +notesBlock()
+   +forYou();
+}
 
 function distanceCard(){
   const c=S.couple||{}, tz=c.tz||{};
@@ -864,36 +643,38 @@ function distanceCard(){
   let diff="";
   if(tz.a&&tz.b){const h=(offset(tz[order[1]])-offset(tz[order[0]]))/60;diff=h===0?"même heure":(h>0?"+":"−")+String(Math.abs(h)).replace(".",",")+" h"}
   const cd=dayDiff(c.reunion), tog=dayDiff(c.start);
-  const cdHtml=cd!==null&&cd>=0?`<div class="stat"><b>${cd===0?"Aujourd'hui !":"J−"+cd}</b><span>avant les retrouvailles</span></div>`:`<div class="stat"><button class="link" data-act="tab" data-v="nous">Ajouter la date des retrouvailles</button><span>pour lancer le compte à rebours</span></div>`;
+  const cdHtml=cd!==null&&cd>=0?`<div class="stat"><b>${cd===0?"Jour J 🎉":"J−"+cd}</b><span>avant les retrouvailles</span></div>`:`<div class="stat"><button class="link" data-act="tab" data-v="nous">Ajouter la date des retrouvailles</button><span>pour lancer le compte à rebours</span></div>`;
   const togHtml=tog!==null&&tog<=0?`<div class="stat"><b>${-tog}</b><span>jours ensemble</span></div>`:"";
-  return `<section class="dist" aria-label="Vos deux fuseaux horaires"><div class="clocks">${col(order[0])}<div class="gap">${esc(diff)}</div>${col(order[1])}</div><div class="dist-foot">${cdHtml}${togHtml}</div></section>`;
+  const st=streak();
+  const stHtml=`<div class="stat"><b>🔥 ${st}</b><span>jour${st>1?"s":""} d'affilée à deux</span></div>`;
+  return `<section class="dist" aria-label="Vos deux fuseaux horaires"><div class="clocks">${col(order[0])}<div class="gap">${esc(diff)}</div>${col(order[1])}</div><div class="dist-foot">${cdHtml}${togHtml}${stHtml}</div></section>`;
 }
 
 function dailyCard(){
-  const day=dayKey(), q=DAILY[dailyIdx(day)], d=S.history.find(x=>x.day===day)||{};
+  const day=dayKey(), q=dayQ(day), d=S.history.find(x=>x.day===day)||{};
   const me=S.slot, ot=other(me), mine=d[me], theirs=d[ot];
   let chip, body;
-  if(mine&&theirs){chip=`<span class="chip done">✓ à deux</span>`;const nu=unread(day),nmsg=(S.msgs[day]||[]).length;
+  if(mine&&theirs){chip=`<span class="chip done">à deux</span>`;const nu=unread(day),nmsg=(S.msgs[day]||[]).length;
     body=`<div class="ans-pair"><div class="ans"><span>Toi</span><p>${esc(mine.text)}</p></div><div class="ans"><span>${esc(nm(ot))}</span><p>${esc(theirs.text)}</p></div></div>
-    <button class="btn" data-act="chat" data-v="${day}">${nmsg?"Voir la conversation":"Discuter de nos réponses"}${nu?` <span class="nb">${nu} nouveau${nu>1?"x":""}</span>`:""}</button>`}
+    <button class="btn wide" data-act="chat" data-v="${day}">${nmsg?"Voir la conversation":"Discuter de nos réponses"}${nu?` <span class="nb">${nu} nouveau${nu>1?"x":""}</span>`:""}</button>`}
   else if(mine){chip=`<span class="chip">Envoyée</span>`;body=`<div class="ans"><span>Ta réponse</span><p>${esc(mine.text)}</p></div><p class="hint">En attente de ${esc(nm(ot))}. Vos deux réponses s'afficheront en même temps.</p>`}
   else{chip=`<span class="chip">${theirs?esc(nm(ot))+" a répondu":"Nouvelle"}</span>`;
-    body=`<label for="daily-in" class="hint">${theirs?"Réponds pour découvrir sa réponse.":"Réponds, puis attends sa réponse pour voir les deux."}</label><textarea id="daily-in" class="ta" maxlength="1000" placeholder="Ta réponse…">${esc(S.drafts["daily-in"]||"")}</textarea><button class="btn" data-act="daily">Envoyer ma réponse</button>`}
-  return `<section class="daily"><div class="daily-top"><span class="kicker">Question du jour · ${esc(frDate(day))}</span>${chip}</div><h2>${esc(q)}</h2>${body}<p class="next">Nouvelle question à ${nextAt()}.</p></section>`;
+    body=`<label for="daily-in" class="hint">${theirs?"Réponds pour découvrir sa réponse.":"Réponds, puis attends sa réponse pour voir les deux."}</label><textarea id="daily-in" class="ta" maxlength="1000" placeholder="Ta réponse…">${esc(S.drafts["daily-in"]||"")}</textarea><button class="btn wide" data-act="daily">Envoyer ma réponse</button>`}
+  return `<section class="daily"><div class="daily-top"><span class="kicker">Question du jour · Jour ${dayNumber(day)}</span>${chip}</div><h2>${esc(q)}</h2>${body}<p class="next">Prochaine question demain à ${nextAt()}</p></section>`;
 }
 
 function defiTile(){
   const me=S.slot, ot=other(me), n=S.challenges.filter(c=>c.to===me&&c.status==="sent").length;
-  return `<div class="tile t1">${n?`<span class="count">${n}</span>`:""}<h3>Défis</h3><p>${n?esc(nm(ot))+" t'a lancé "+(n>1?n+" défis":"un défi"):"Lance un défi à "+esc(nm(ot))}</p><button class="btn light small" data-act="tab" data-v="defis">${n?"Découvrir":"Choisir un défi"}</button></div>`;
+  return `<div class="tile t1">${n?`<span class="count">${n}</span>`:""}<span class="ico" aria-hidden="true">🎯</span><h3>Défis</h3><p>${n?esc(nm(ot))+" t'a lancé "+(n>1?n+" défis":"un défi"):"Lance un défi à "+esc(nm(ot))}</p><button class="btn light small" data-act="tab" data-v="defis">${n?"Découvrir":"Choisir"}</button></div>`;
 }
 function waiting(m){const g=S.games[m.id];if(!g||!g.r)return false;if(m.sec==="hot"&&!S.spicyOK)return false;return g.r[other(S.slot)]!=null&&g.r[S.slot]==null}
 function gameTile(){
   const w=MODES.filter(waiting), ot=other(S.slot);
-  return `<div class="tile t2">${w.length?`<span class="count">${w.length}</span>`:""}<h3>Jeux</h3><p>${w.length?esc(nm(ot))+" t'attend dans "+(w.length>1?w.length+" jeux":"« "+esc(w[0].name)+" »"):MODES.length+" jeux pour parler, voter et rire, même à distance."}</p><button class="btn ghost small" data-act="${w.length===1?"open":"tab"}" data-v="${w.length===1?w[0].id:"jeux"}">Jouer</button></div>`;
+  return `<div class="tile t2">${w.length?`<span class="count">${w.length}</span>`:""}<span class="ico" aria-hidden="true">💬</span><h3>Jeux</h3><p>${w.length?esc(nm(ot))+" t'attend dans "+(w.length>1?w.length+" jeux":"« "+esc(w[0].name)+" »"):"Répondez aux cartes, même à distance."}</p><button class="btn ghost small" data-act="${w.length===1?"open":"tab"}" data-v="${w.length===1?w[0].id:"jeux"}">Voir</button></div>`;
 }
 function moodRow(){
   const me=S.slot, ot=other(me), m=S.moods[ot], mine=S.moods[me];
-  let html=`<div class="mood"><span class="emo" aria-hidden="true">${m?esc(m.emoji):"🫧"}</span><div class="txt"><b>Humeur</b><small>${m?esc(nm(ot))+" : "+esc(m.label)+" · "+esc(rel(m.at)):esc(nm(ot))+" n'a pas encore partagé son humeur"}</small></div><button class="btn light small" data-act="moodToggle">${S.moodOpen?"Fermer":"Partager"}</button></div>`;
+  let html=`<div class="mood"><span class="emo" aria-hidden="true">${m?esc(m.emoji):"🫧"}</span><div class="txt"><b>Humeur</b><small>${m?esc(nm(ot))+" se sent "+esc(m.label)+" · "+esc(rel(m.at)):esc(nm(ot))+" n'a pas encore partagé son humeur"}</small></div><button class="btn light small" data-act="moodToggle">${S.moodOpen?"Fermer":"Partager"}</button></div>`;
   if(S.moodOpen)html+=moodGrid(mine);
   return html;
 }
@@ -908,21 +689,48 @@ function notesBlock(){
   ${attachUI("note")}
   <div class="row"><button class="btn small" data-act="note">Envoyer le mot</button></div></div></section>`;
 }
+function forYou(){
+  const c=S.couple||{}, nconv=S.history.filter(x=>x.a&&x.b).length;
+  const row=(act,v,ic,t,s,hl)=>`<button class="lrow${hl?" hl":""}" data-act="${act}" data-v="${v||""}"><span class="ic" aria-hidden="true">${ic}</span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`;
+  return `<section class="sec"><div class="sec-h"><h2>Pour vous deux</h2></div><div class="lrows">
+   ${row("convs","","💬","Nos conversations",nconv?nconv+" question"+(nconv>1?"s":"")+" du jour à relire":"Vos réponses communes apparaîtront ici")}
+   ${row("tab","nous","💕",c.start?"Ensemble depuis le "+esc(new Date(c.start+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})):"Date anniversaire",c.start?"Modifier vos dates et vos villes":"Ajoutez-la pour compter vos jours ensemble")}
+   ${S.push!=="on"&&S.push&&S.push!=="unsupported"?row("tab","nous","🔔","Notifications","Sois prévenu·e à chaque action de "+esc(nm(other(S.slot))),true):""}
+  </div></section>`;
+}
+
+/* ----- Nos conversations ----- */
+function viewConvs(){
+  const hist=S.history.filter(x=>x.a&&x.b);
+  return `<div class="game"><div class="gbar"><button class="back" data-act="closeconvs">← Retour</button><span class="count">${hist.length} conversation${hist.length>1?"s":""}</span></div>
+  <div class="sec-h"><h2>Nos conversations</h2><p>Chaque question du jour à laquelle vous avez répondu tous les deux.</p></div>
+  ${hist.length?`<div class="hist">${hist.map(x=>`<div class="hq"><time>${esc(frDate(x.day))} · Jour ${dayNumber(x.day)}</time><h3>${esc(dayQ(x.day))}</h3><div class="ans-pair"><div class="ans"><span>${esc(nm("a"))}</span><p>${esc(x.a.text)}</p></div><div class="ans"><span>${esc(nm("b"))}</span><p>${esc(x.b.text)}</p></div></div><button class="btn small" data-act="chat" data-v="${esc(x.day)}">Ouvrir la conversation</button></div>`).join("")}</div>`
+   :`<div class="card"><p class="hint">Répondez tous les deux à la question du jour pour commencer votre première conversation.</p></div>`}</div>`;
+}
 
 /* ----- Jeux ----- */
+function progress(m){const g=S.games[m.id];return g?Math.min((g.i||0),m.items.length):0}
 function viewGames(){
-  return SECTIONS.map(sec=>{
+  const nconv=S.history.filter(x=>x.a&&x.b).length, st=streak();
+  let html=`<div class="ptitle"><div><h1>Jeux</h1><p>${MODES.length} modes pour jouer à deux</p></div><span class="streak" title="Jours d'affilée où vous avez répondu tous les deux à la question du jour">🔥 ${st}</span></div>
+  <div class="lrows"><button class="lrow hl" data-act="convs"><span class="ic" aria-hidden="true">💬</span><span class="tx"><b>Nos conversations</b><small>${nconv?nconv+" conversation"+(nconv>1?"s":"")+" à relire":"Pas encore de conversation"}</small></span></button></div>`;
+  html+=SECTIONS.map(sec=>{
     const ms=MODES.filter(m=>m.sec===sec.id);
     let inner;
     if(sec.spicy&&!S.spicyOK)inner=gate();
-    else inner=`<div class="grid">${ms.map((m,i)=>modeCard(m,i===0)).join("")}</div>`;
+    else{
+      const rest=ms.slice(1), odd=rest.length%2===1;
+      inner=`<div class="grid">${modeCard(ms[0],true)}${rest.map((m,i)=>modeCard(m,odd&&i===rest.length-1)).join("")}</div>`;
+    }
     return `<section class="sec"><div class="sec-h"><h2>${esc(sec.title)}</h2><p>${esc(sec.sub)}</p></div>${inner}</section>`;
   }).join("");
+  return html;
 }
-function gate(){return `<div class="gate"><h3>Réservé aux adultes</h3><p>Questions coquines, choix osés et limites à comparer. Cette partie s'affiche seulement si vous êtes tous les deux majeurs et partants.</p><button class="btn" data-act="spicy">Nous sommes majeurs, afficher</button></div>`}
+function gate(){return `<div class="gate"><h3>🌶️ Réservé aux adultes</h3><p>Questions coquines, aveux, choix osés et limites à comparer. Cette partie s'affiche seulement si vous êtes tous les deux majeurs et partants.</p><button class="btn" data-act="spicy">Nous sommes majeurs, afficher</button></div>`}
 function modeCard(m,wide){
   const badge=waiting(m)?`<span class="badge">${esc(nm(other(S.slot)))} a répondu</span>`:"";
-  return `<button class="mode${wide?" wide":""}" style="--g:${m.grad}" data-act="open" data-v="${m.id}">${badge}<span class="emo" aria-hidden="true">${m.emoji}</span><span class="kick">${TYPE_LABEL[m.type]}</span><span class="mname">${esc(m.name)}</span><span class="mtag">${esc(m.tag)}</span></button>`;
+  const p=progress(m);
+  return `<button class="mode${wide?" wide":""}" style="--g:${m.grad}" data-act="open" data-v="${m.id}">${badge}<span class="emo" aria-hidden="true">${m.emoji}</span><span class="kick">${esc(m.chip||TYPE_LABEL[m.type])}</span><span class="mname">${esc(m.name)}</span><span class="mtag">${esc(m.tag)}</span><span class="prog">${p?p+" / "+m.items.length+" cartes jouées":m.items.length+" cartes"}</span></button>`;
 }
 
 function shuffled(n,seed){const a=[...Array(n).keys()];let s=(seed>>>0)||1;const r=()=>{s=(Math.imul(s,1103515245)+12345)>>>0;return s/4294967296};for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -935,10 +743,12 @@ function viewGame(){
   let prompt=text, sub="", subj=null;
   if(m.type==="quiz"){subj=i%2===0?"a":"b";prompt=text.replace(/\{X\}/g,nm(subj));sub=subj===me?"Cette question parle de toi : réponds sincèrement.":"Devine ce que "+nm(subj)+" va répondre."}
   if(m.type==="talk")sub="Répondez chacun par écrit : les réponses s'affichent quand vous avez répondu tous les deux. Ou parlez-en en appel.";
+  if(m.type==="never")sub="Réponds honnêtement : les deux réponses s'affichent en même temps.";
+  if(m.type==="idea")sub="Si vous êtes partants tous les deux, c'est validé !";
   let zone="";
   if(m.type==="talk"||m.type==="quiz"){
     const id=`g-${m.id}-${i}`;
-    if(r[me]==null)zone=`<textarea id="${id}" class="ta" maxlength="1000" placeholder="${m.type==="quiz"&&subj!==me?"Ta supposition…":"Ta réponse…"}">${esc(S.drafts[id]||"")}</textarea><button class="btn" data-act="gtext" data-v="${id}">Envoyer</button>`;
+    if(r[me]==null)zone=`<textarea id="${id}" class="ta" maxlength="1000" placeholder="${m.type==="quiz"&&subj!==me?"Ta supposition…":"Ta réponse…"}">${esc(S.drafts[id]||"")}</textarea><button class="btn wide" data-act="gtext" data-v="${id}">Envoyer</button>`;
     else if(!both)zone=`<div class="rv"><span>Toi</span><b>${esc(r[me])}</b></div>`+waitLine(ot);
     else{
       zone=`<div class="reveal"><div class="rv"><span>${m.type==="quiz"?(subj===me?"Ta réponse":"Ta supposition"):"Toi"}</span><b>${esc(r[me])}</b></div><div class="rv"><span>${esc(nm(ot))}${m.type==="quiz"?(subj===ot?" (réponse)":" (supposition)"):""}</span><b>${esc(r[ot])}</b></div></div>`;
@@ -955,11 +765,14 @@ function viewGame(){
     else if(!both)zone=`<div class="rv"><span>Ton choix</span><b>${esc(label(opts,r[me]))}</b></div>`+waitLine(ot);
     else zone=`<div class="reveal"><div class="rv"><span>Toi</span><b>${esc(label(opts,r[me]))}</b></div><div class="rv"><span>${esc(nm(ot))}</span><b>${esc(label(opts,r[ot]))}</b></div></div><p class="verdict ${verdict(m,r).ok?"ok":""}">${esc(verdict(m,r).t)}</p>`;
   }
-  return `<div class="game"><div class="gbar"><button class="back" data-act="close">← Jeux</button><span class="count">Carte ${(i%n)+1} / ${n}</span></div>
-  <article class="gcard" style="--g:${m.grad}"><span class="kick">${esc(m.name)}</span><h2>${esc(m.type==="ab"?text.replace(" || "," ou ")+" ?":prompt)}</h2>${m.type==="ab"?"":sub?`<p class="gsub">${esc(sub)}</p>`:""}</article>
+  const pos=(i%n)+1;
+  return `<div class="game"><div class="gbar"><button class="back" data-act="close">← Jeux</button><span class="count">Carte ${pos} / ${n}</span></div>
+  <div class="pbar" aria-hidden="true"><i style="width:${Math.round(pos/n*100)}%"></i></div>
+  <article class="gcard" style="--g:${m.grad}"><span class="gemo" aria-hidden="true">${m.emoji}</span><span class="kick">${esc(m.name)}</span><h2>${esc(m.type==="ab"?text.replace(" || "," ou ")+" ?":prompt)}</h2>${m.type==="ab"?"":sub?`<p class="gsub">${esc(sub)}</p>`:""}</article>
   ${zone}<button class="btn ghost wide" data-act="next">Carte suivante →</button></div>`;
 }
 function choiceOpts(m,text){
+  if(m.opts)return m.opts;
   if(m.type==="who")return [["a",nm("a")],["b",nm("b")]];
   if(m.type==="ab"){const p=text.split(" || ");return [["0",p[0]],["1",p[1]]]}
   return [["g","🟢 Partant·e"],["y","🟡 À discuter"],["r","🔴 Non"]];
@@ -967,6 +780,8 @@ function choiceOpts(m,text){
 const label=(opts,v)=>{const o=opts.find(x=>x[0]===v);return o?o[1]:v};
 function verdict(m,r){
   if(m.type==="light"){if(r.a==="g"&&r.b==="g")return {ok:true,t:"Feu vert pour vous deux."};if(r.a==="r"||r.b==="r")return {ok:false,t:"Au moins un non : on le respecte, sans insister."};return {ok:false,t:"À en discuter tranquillement."}}
+  if(m.type==="never"){if(r.a==="y"&&r.b==="y")return {ok:true,t:"Vous l'avez fait tous les deux 😏"};if(r.a==="n"&&r.b==="n")return {ok:true,t:"Ni l'un ni l'autre… à tester un jour ?"};return {ok:false,t:"Il y en a un qui a une histoire à raconter 👀"}}
+  if(m.type==="idea"){if(r.a==="y"&&r.b==="y")return {ok:true,t:"Idée validée : à programmer très vite ! 📅"};if(r.a==="n"&&r.b==="n")return {ok:false,t:"Pas pour vous, on passe à la suivante."};return {ok:false,t:"Un seul partant : à négocier 😉"}}
   return r.a===r.b?{ok:true,t:"Vous êtes d'accord !"}:{ok:false,t:"Avis différents : à vous d'en débattre."};
 }
 const waitLine=ot=>`<div class="wait"><span class="dot"></span>En attente de ${esc(nm(ot))}…</div>`;
@@ -1042,7 +857,7 @@ function unread(day){const r=readAt(day);return (S.msgs[day]||[]).filter(m=>m.fr
 
 function viewChat(){
   const day=S.chat, d=S.history.find(x=>x.day===day)||{}, me=S.slot, ot=other(me);
-  const q=DAILY[d.q]||DAILY[dailyIdx(day)], msgs=S.msgs[day];
+  const q=dayQ(day), msgs=S.msgs[day];
   const answers=d.a&&d.b?`<div class="ans-pair"><div class="ans"><span>Toi</span><p>${esc(d[me].text)}</p></div><div class="ans"><span>${esc(nm(ot))}</span><p>${esc(d[ot].text)}</p></div></div>`:"";
   const list=msgs===undefined?`<p class="hint chat-empty">Chargement de la conversation…</p>`
     :msgs.length?msgs.map(m=>`<div class="note ${m.from===me?"me":"them"}">${esc(m.text)}${media(m.media)}<small>${m.from===me?"Toi":esc(nm(m.from))} · ${esc(rel(m.at))}</small></div>`).join("")
@@ -1099,7 +914,7 @@ function viewNous(){
     <div class="field"><label for="set-reunion">Prochaines retrouvailles</label><input type="date" id="set-reunion" value="${val("set-reunion",c.reunion)}"></div>
   </div><div class="row"><button class="btn small" data-act="save">Enregistrer</button></div></div></section>
   <section class="sec"><div class="sec-h"><h2>Nos réponses</h2><p>Les questions du jour auxquelles vous avez répondu tous les deux.</p></div>
-  ${hist.length?`<div class="hist">${hist.map(x=>`<div class="hq"><time>${esc(frDate(x.day))}</time><h3>${esc(DAILY[x.q]||DAILY[dailyIdx(x.day)])}</h3><div class="ans-pair"><div class="ans"><span>${esc(nm("a"))}</span><p>${esc(x.a.text)}</p></div><div class="ans"><span>${esc(nm("b"))}</span><p>${esc(x.b.text)}</p></div></div><button class="btn ghost small" data-act="chat" data-v="${esc(x.day)}">Ouvrir la conversation</button></div>`).join("")}</div>`:`<p class="hint">Vos réponses communes apparaîtront ici dès demain.</p>`}</section>
+  ${hist.length?`<div class="hist">${hist.map(x=>`<div class="hq"><time>${esc(frDate(x.day))}</time><h3>${esc(dayQ(x.day))}</h3><div class="ans-pair"><div class="ans"><span>${esc(nm("a"))}</span><p>${esc(x.a.text)}</p></div><div class="ans"><span>${esc(nm("b"))}</span><p>${esc(x.b.text)}</p></div></div><button class="btn ghost small" data-act="chat" data-v="${esc(x.day)}">Ouvrir la conversation</button></div>`).join("")}</div>`:`<p class="hint">Vos réponses communes apparaîtront ici dès demain.</p>`}</section>
   <section class="sec"><div class="sec-h"><h2>Notifications</h2><p>Une alerte sur ce téléphone à chaque action de ${esc(nm(ot))}.</p></div>
   ${S.push==="on"?`<div class="card"><p>✅ Activées sur cet appareil.</p><div class="row"><button class="btn ghost small" data-act="pushoff">Désactiver sur cet appareil</button></div></div>`
     :S.push==="unsupported"?`<div class="card"><p class="hint">Ce navigateur ne gère pas les notifications. Sur Android, utilise Chrome ; sur iPhone, ajoute You &amp; I à l'écran d'accueil depuis Safari.</p></div>`
@@ -1133,7 +948,7 @@ const ACT={
   pushon(){enablePush()},
   pushoff(){disablePush()},
   pushhide(){lsSet("yi-push-hide","1");render()},
-  open(v){S.game=v;S.notif=false;render();window.scrollTo(0,0)},
+  open(v){S.game=v;S.notif=false;S.convs=false;render();window.scrollTo(0,0)},
   close(){S.game=null;render()},
   spicy(){S.spicyOK=true;lsSet("yi-spicy","1");render()},
   nospicy(){S.spicyOK=false;lsSet("yi-spicy",null);render()},
@@ -1148,7 +963,9 @@ const ACT={
   },
   async note(){const t=draft("note-in"),u=S.up.note;if(u&&u.busy)return toast("Patiente, le fichier est en cours d'envoi.");if(!t&&!(u&&u.id))return toast("Écris ton mot ou ajoute un fichier d'abord.");
     if(await w(()=>S.db.collection("notes").add({from:S.slot,text:t,media:u&&u.id?{id:u.id,kind:u.kind}:null,at:Date.now()}))){logAct("note",t||"📎 fichier",{t:"tab",v:"accueil"});delete S.drafts["note-in"];delete S.up.note;toast("Mot envoyé 💌");render()}},
-  notif(){if(S.chat){unwatchChat(S.chat);S.chat=null}S.game=null;S.notif=true;render();window.scrollTo(0,0)},
+  convs(){if(S.chat){unwatchChat(S.chat);S.chat=null}S.game=null;S.notif=false;S.convs=true;render();window.scrollTo(0,0)},
+  closeconvs(){S.convs=false;render();window.scrollTo(0,0)},
+  notif(){S.convs=false;if(S.chat){unwatchChat(S.chat);S.chat=null}S.game=null;S.notif=true;render();window.scrollTo(0,0)},
   closenotif(){S.notif=false;render();window.scrollTo(0,0)},
   go(id){const a=S.acts.find(x=>x.id===id);followLink(a&&a.link)},
   chat(day){if(!/^\d{4}-\d{2}-\d{2}$/.test(day||""))return;S.chat=day;S.game=null;S.notif=false;S.scrollEnd=true;watchChat(day);render()},
@@ -1261,7 +1078,7 @@ document.addEventListener("input",keep);document.addEventListener("change",keep)
 function route(){const h=location.hash.slice(1);
   if(S.slot&&/^chat-\d{4}-\d{2}-\d{2}$/.test(h)){S.tab="accueil";history.replaceState(null,"","#accueil");return ACT.chat(h.slice(5))}
   if(S.slot&&/^jeu-[a-z]+$/.test(h)&&MODES.some(m=>m.id===h.slice(4))){S.tab="jeux";history.replaceState(null,"","#jeux");const m=MODES.find(x=>x.id===h.slice(4));if(m.sec==="hot"&&!S.spicyOK){S.game=null;return render()}return ACT.open(m.id)}
-  S.tab=["accueil","jeux","defis","nous"].includes(h)?h:"accueil";S.game=null;S.notif=false;if(S.chat){unwatchChat(S.chat);S.chat=null}render()}
+  S.tab=["accueil","jeux","defis","nous"].includes(h)?h:"accueil";S.game=null;S.notif=false;S.convs=false;if(S.chat){unwatchChat(S.chat);S.chat=null}render()}
 window.addEventListener("hashchange",route);
 setInterval(()=>{document.querySelectorAll("[data-clock]").forEach(el=>{const tz=S.couple&&S.couple.tz&&S.couple.tz[el.dataset.clock];const c=tz&&clock(tz);if(c)el.textContent=c.time});if(S.lastDay!==dayKey()){const old=S.lastDay;S.lastDay=dayKey();watchChat(S.lastDay);if(S.chat!==old)unwatchChat(old);if(S.slot&&!document.activeElement.matches("textarea,input"))render()}},20000);
 

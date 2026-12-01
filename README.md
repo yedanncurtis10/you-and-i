@@ -8,7 +8,8 @@ Site statique (HTML, CSS et JavaScript sans étape de build), hébergé sur GitH
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Toute l'application |
+| `index.html` | Toute l'application (écrans, logique, styles) |
+| `content.js` | Contenu : 194 questions du jour, 18 jeux (628 cartes), 72 défis, humeurs |
 | `sw.js` | Service worker : fonctionnement hors connexion et réception des notifications |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `badge-72.png` | Installation sur l'écran d'accueil |
 | `vendor/supabase.min.js` | Client Supabase (v2.45.4, licence MIT dans `vendor/supabase-LICENSE`) |
