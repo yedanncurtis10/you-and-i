@@ -832,8 +832,7 @@ function viewNotif(){
   <p class="hint">Les notifications s'affichent quand You &amp; I est ouvert. Pour en recevoir sur ton téléphone même appli fermée, il faudra la version indépendante de You &amp; I.</p></div>`;
 }
 function followLink(link){
-  S.notif=false;
-  if(!link){render();return}
+  if(!link)return;
   if(link.t==="chat")return ACT.chat(link.v);
   if(link.t==="game"&&MODES.some(m=>m.id===link.v)){const m=MODES.find(x=>x.id===link.v);if(m.sec==="hot"&&!S.spicyOK)return ACT.tab("jeux");return ACT.open(link.v)}
   if(link.t==="tab")return ACT.tab(link.v);
@@ -931,7 +930,7 @@ const draft=id=>(S.drafts[id]||"").trim();
 const rs=()=>Math.floor(Math.random()*2147483646)+1;
 
 const ACT={
-  tab(v){if(location.hash==="#"+v){S.game=null;render()}else location.hash=v;window.scrollTo(0,0)},
+  tab(v){nav("#"+v)},
   async pick(v){
     const {error}=await sb.rpc("join_couple",{p_slot:v});
     if(error){const m=error.message||"";return toast(/slot_taken/.test(m)?nm(v)+" a déjà son compte. Choisis l'autre prénom.":/couple_full/.test(m)?"Votre couple a déjà ses deux comptes.":"Impossible de rejoindre le couple. Réessaie.")}
@@ -948,8 +947,8 @@ const ACT={
   pushon(){enablePush()},
   pushoff(){disablePush()},
   pushhide(){lsSet("yi-push-hide","1");render()},
-  open(v){S.game=v;S.notif=false;S.convs=false;render();window.scrollTo(0,0)},
-  close(){S.game=null;render()},
+  open(v){nav("#jeu-"+v)},
+  close(){goBack("#jeux")},
   spicy(){S.spicyOK=true;lsSet("yi-spicy","1");render()},
   nospicy(){S.spicyOK=false;lsSet("yi-spicy",null);render()},
   moodToggle(){S.moodOpen=!S.moodOpen;render()},
@@ -963,13 +962,13 @@ const ACT={
   },
   async note(){const t=draft("note-in"),u=S.up.note;if(u&&u.busy)return toast("Patiente, le fichier est en cours d'envoi.");if(!t&&!(u&&u.id))return toast("Écris ton mot ou ajoute un fichier d'abord.");
     if(await w(()=>S.db.collection("notes").add({from:S.slot,text:t,media:u&&u.id?{id:u.id,kind:u.kind}:null,at:Date.now()}))){logAct("note",t||"📎 fichier",{t:"tab",v:"accueil"});delete S.drafts["note-in"];delete S.up.note;toast("Mot envoyé 💌");render()}},
-  convs(){if(S.chat){unwatchChat(S.chat);S.chat=null}S.game=null;S.notif=false;S.convs=true;render();window.scrollTo(0,0)},
-  closeconvs(){S.convs=false;render();window.scrollTo(0,0)},
-  notif(){S.convs=false;if(S.chat){unwatchChat(S.chat);S.chat=null}S.game=null;S.notif=true;render();window.scrollTo(0,0)},
-  closenotif(){S.notif=false;render();window.scrollTo(0,0)},
+  convs(){nav("#convs")},
+  closeconvs(){goBack("#accueil")},
+  notif(){nav("#notif")},
+  closenotif(){goBack("#accueil")},
   go(id){const a=S.acts.find(x=>x.id===id);followLink(a&&a.link)},
-  chat(day){if(!/^\d{4}-\d{2}-\d{2}$/.test(day||""))return;S.chat=day;S.game=null;S.notif=false;S.scrollEnd=true;watchChat(day);render()},
-  closechat(){const d=S.chat;S.chat=null;unwatchChat(d);render();window.scrollTo(0,0)},
+  chat(day){if(!/^\d{4}-\d{2}-\d{2}$/.test(day||""))return;nav("#chat-"+day)},
+  closechat(){goBack("#accueil")},
   async chatsend(){
     const day=S.chat,t=draft("chat-in"),u=S.up.chat;if(!day)return;
     if(u&&u.busy)return toast("Patiente, le fichier est en cours d'envoi.");
@@ -1075,10 +1074,40 @@ document.getElementById("toast").addEventListener("click",()=>{const l=S.toastLi
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset.v,b)}});
 const keep=e=>{const t=e.target;if(t&&t.id&&/^(daily-in|note-in|chat-in|def-custom|g-|proof-|set-)/.test(t.id))S.drafts[t.id]=t.value};
 document.addEventListener("input",keep);document.addEventListener("change",keep);
-function route(){const h=location.hash.slice(1);
-  if(S.slot&&/^chat-\d{4}-\d{2}-\d{2}$/.test(h)){S.tab="accueil";history.replaceState(null,"","#accueil");return ACT.chat(h.slice(5))}
-  if(S.slot&&/^jeu-[a-z]+$/.test(h)&&MODES.some(m=>m.id===h.slice(4))){S.tab="jeux";history.replaceState(null,"","#jeux");const m=MODES.find(x=>x.id===h.slice(4));if(m.sec==="hot"&&!S.spicyOK){S.game=null;return render()}return ACT.open(m.id)}
-  S.tab=["accueil","jeux","defis","nous"].includes(h)?h:"accueil";S.game=null;S.notif=false;S.convs=false;if(S.chat){unwatchChat(S.chat);S.chat=null}render()}
+/* Navigation : chaque écran a sa propre adresse (#jeux, #jeu-…, #chat-…, #convs, #notif),
+   donc le bouton retour du téléphone revient à l'écran précédent au lieu de quitter l'appli. */
+const TABS=["accueil","jeux","defis","nous"];
+function nav(h){if(location.hash===h)route();else location.hash=h.slice(1)}
+function goBack(fallback){const st=history.state&&history.state.yi;if(st==="root"||st==="guard")nav(fallback);else history.back()}
+function route(){
+  const h=location.hash.slice(1), prevChat=S.chat;
+  S.game=null;S.notif=false;S.convs=false;S.chat=null;
+  if(/^chat-\d{4}-\d{2}-\d{2}$/.test(h)){S.chat=h.slice(5);S.scrollEnd=true}
+  else if(/^jeu-[a-z]+$/.test(h)&&MODES.some(m=>m.id===h.slice(4))){const m=MODES.find(x=>x.id===h.slice(4));S.tab="jeux";if(!(m.sec==="hot"&&!S.spicyOK))S.game=m.id}
+  else if(h==="convs")S.convs=true;
+  else if(h==="notif")S.notif=true;
+  else S.tab=TABS.includes(h)?h:"accueil";
+  if(prevChat&&prevChat!==S.chat)unwatchChat(prevChat);
+  if(S.chat&&S.db)watchChat(S.chat);
+  render();
+  if(!S.chat)window.scrollTo(0,0);
+}
+/* Au premier toucher, on pose une entrée « garde » sous l'écran d'accueil.
+   Le navigateur ignore les entrées créées sans geste de l'utilisateur, d'où ce premier toucher. */
+function armHistory(){
+  const h=location.hash||"#accueil", isTab=TABS.includes(h.slice(1)), base=isTab?h:"#accueil";
+  history.replaceState({yi:"root"},"",base);
+  history.pushState({yi:"guard"},"",base);
+  if(!isTab)history.pushState({yi:"view"},"",h);
+}
+document.addEventListener("pointerdown",armHistory,{once:true,capture:true});
+window.addEventListener("popstate",e=>{
+  if(e.state&&e.state.yi==="root"){
+    // Tout en bas de l'historique : un retour de plus fermerait l'appli.
+    toast("Appuie encore sur retour pour quitter You & I");
+    document.addEventListener("pointerdown",()=>{if(history.state&&history.state.yi==="root")history.pushState({yi:"guard"},"",location.hash)},{once:true,capture:true});
+  }
+});
 window.addEventListener("hashchange",route);
 setInterval(()=>{document.querySelectorAll("[data-clock]").forEach(el=>{const tz=S.couple&&S.couple.tz&&S.couple.tz[el.dataset.clock];const c=tz&&clock(tz);if(c)el.textContent=c.time});if(S.lastDay!==dayKey()){const old=S.lastDay;S.lastDay=dayKey();watchChat(S.lastDay);if(S.chat!==old)unwatchChat(old);if(S.slot&&!document.activeElement.matches("textarea,input"))render()}},20000);
 
