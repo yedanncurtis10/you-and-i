@@ -14,6 +14,7 @@ function message(a: Act, n: string): string {
   switch (a.kind) {
     case "daily": return `${n} a répondu à la question du jour`;
     case "chat": return `${n} : ${x}`;
+    case "gchat": return `${n} (jeu) : ${x}`;
     case "note": return `${n} t'a laissé un mot doux${x ? " : « " + x + " »" : ""}`;
     case "defi": return `${n} t'a lancé un défi : « ${x} »`;
     case "defidone": return `${n} a relevé ton défi 🎉`;
@@ -28,6 +29,7 @@ function target(l: Act["link"]): string {
   if (!l || !l.v) return SITE;
   if (l.t === "chat") return SITE + "#chat-" + l.v;
   if (l.t === "game") return SITE + "#jeu-" + l.v;
+  if (l.t === "talk") return SITE + "#talk-" + l.v;
   return SITE + "#" + l.v;
 }
 

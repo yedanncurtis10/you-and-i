@@ -282,6 +282,12 @@ p{margin:0}
 .nitem.new{border-color:rgba(212,60,232,.55);background:#2d1846}
 .nitem.new::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
 
+/* discussion d'une carte */
+.talk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;display:flex;flex-direction:column;gap:10px}
+.talk h3{font-size:17px}
+.talk-comp{display:flex;flex-direction:column;gap:8px}
+.talk-comp .ta{min-height:46px}
+.talk-open{align-self:center;font-size:15px}
 /* conversation */
 .daily.compact{padding:16px;gap:10px;border-radius:var(--r-lg)}
 .daily.compact h2{font-size:20px}
@@ -324,7 +330,7 @@ const DEF = {a:"Curtis", b:"Justine"};
 const TZS = [["Europe/Paris","Paris"],["Europe/Brussels","Bruxelles"],["Europe/Zurich","Genève"],["Europe/London","Londres"],["Europe/Lisbon","Lisbonne"],["Africa/Casablanca","Casablanca"],["Africa/Algiers","Alger"],["Africa/Tunis","Tunis"],["Africa/Dakar","Dakar"],["Africa/Abidjan","Abidjan"],["Africa/Douala","Douala"],["Africa/Kinshasa","Kinshasa"],["Africa/Lubumbashi","Lubumbashi"],["Indian/Reunion","La Réunion"],["Indian/Mauritius","Maurice"],["America/Toronto","Montréal / Toronto"],["America/New_York","New York"],["America/Chicago","Chicago"],["America/Los_Angeles","Los Angeles"],["America/Port-au-Prince","Port-au-Prince"],["America/Martinique","Martinique"],["America/Guadeloupe","Guadeloupe"],["America/Cayenne","Cayenne"],["America/Sao_Paulo","São Paulo"],["Asia/Dubai","Dubaï"],["Asia/Shanghai","Shanghai"],["Asia/Tokyo","Tokyo"],["Australia/Sydney","Sydney"],["Pacific/Tahiti","Tahiti"],["Pacific/Noumea","Nouméa"]];
 
 /* ---------------- État ---------------- */
-const S = {db:null, uid:null, slot:null, couple:null, history:[], games:{}, challenges:[], notes:[], moods:{},
+const S = {talk:null, talkView:null, talkOpen:{}, talkMeta:{}, talks:[], db:null, uid:null, slot:null, couple:null, history:[], games:{}, challenges:[], notes:[], moods:{},
   tab:"accueil", game:null, loaded:false, stale:false, preview:false, drafts:{}, moodOpen:false, defCat:"tendre",
   spicyOK: lsGet("yi-spicy")==="1", forcePick:false, err:null, assets:null, up:{}, chat:null, msgs:{}, chatUnsub:{}, readMem:{}, scrollEnd:false, acts:[], actsLoaded:false, notif:false, bootAt:Date.now(), seenActs:new Set(), toastLink:null};
 
@@ -399,6 +405,7 @@ function subscribe(){
   db.collection("challenges").orderBy("at","desc").limit(80).onSnapshot(s=>{S.challenges=s.docs.map(d=>Object.assign({id:d.id},d.data()));render()},onErr);
   db.collection("notes").orderBy("at","desc").limit(40).onSnapshot(s=>{S.notes=s.docs.map(d=>Object.assign({id:d.id},d.data()));render()},onErr);
   db.collection("activity").orderBy("at","desc").limit(60).onSnapshot(s=>onActs(s.docs.map(d=>Object.assign({id:d.id},d.data()))),onErr);
+  db.collection("talks").orderBy("last","desc").limit(200).onSnapshot(s=>{S.talks=s.docs.map(d=>Object.assign({key:d.id},d.data()));render()},onErr);
   db.collection("moods").onSnapshot(s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());S.moods=m;render()},onErr);
 }
 
@@ -568,15 +575,17 @@ function render(){
   else if(!S.slot)html+=viewPick();
   else if(!S.loaded&&!S.stale)html+=`<div class="center"><h1>You &amp; I</h1><p>Chargement de votre espace…</p></div>`;
   else if(S.notif)html+=viewNotif();
+  else if(S.talkView)html+=viewTalk();
   else if(S.chat)html+=viewChat();   // avant la liste : une conversation ouverte depuis « Nos conversations » doit s'afficher
   else if(S.convs)html+=viewConvs();
   else if(S.game)html+=viewGame();
   else html+=({accueil:viewHome,jeux:viewGames,defis:viewDefis,nous:viewNous}[S.tab]||viewHome)();
   if(S.stale&&!S.loaded)html=`<div class="banner">Vos données ne répondent pas encore. Vérifie ta connexion : la page se mettra à jour toute seule.</div>`+html;
   v.innerHTML=html;
-  document.body.classList.toggle("in-chat",!!(S.chat&&S.slot));
+  document.body.classList.toggle("in-chat",!!((S.chat||S.talkView)&&S.slot));
   if(S.notif&&S.slot)markActsRead();
   renderTop(); renderTabs();
+  if(S.talkView&&S.slot&&S.scrollEnd){S.scrollEnd=false;window.scrollTo(0,document.body.scrollHeight)}
   if(S.chat&&S.slot){markRead(S.chat);if(S.scrollEnd){S.scrollEnd=false;window.scrollTo(0,document.body.scrollHeight)}}
   if(fid){const el=document.getElementById(fid);if(el&&el!==document.activeElement){el.focus({preventScroll:true});if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
@@ -598,12 +607,12 @@ function renderTop(){
 }
 function renderTabs(){
   const t=document.getElementById("tabs");
-  if(!S.slot||S.chat){t.innerHTML="";return}
+  if(!S.slot||S.chat||S.talkView){t.innerHTML="";return}
   const me=S.slot;
   const pendH=unread(dayKey())>0;
   const pendD=S.challenges.some(c=>c.to===me&&c.status==="sent");
   const pendG=MODES.some(m=>waiting(m));
-  const on=id=>S.tab===id&&!S.game&&!S.convs&&!S.notif;
+  const on=id=>S.tab===id&&!S.game&&!S.convs&&!S.notif&&!S.talkView;
   const tab=(id,ic,lab,dot)=>`<a href="#${id}" class="${on(id)?"on":""}" aria-label="${lab}"${on(id)?' aria-current="page"':""}>${ic}<span class="lb">${lab}</span>${dot?"<i></i>":""}</a>`;
   t.innerHTML=`<nav aria-label="Navigation">${tab("accueil",ICONS.home,"Accueil",pendH)}${tab("jeux",ICONS.cards,"Jeux",pendG)}${tab("defis",ICONS.target,"Défis",pendD)}${tab("nous",ICONS.us,"Nous")}</nav>`;
 }
@@ -699,13 +708,66 @@ function forYou(){
   </div></section>`;
 }
 
+/* ----- Discussion d'une carte de jeu ----- */
+function abQ(t){const [a,b]=t.split(" || ");return a+" ou "+(b?b[0].toLowerCase()+b.slice(1):"")+" ?"}
+function talkKey(m,g,i){return m.id+"-"+((g&&g.seed)||1)+"-"+i}
+function watchTalk(key){
+  if(!S.db||(S.talk&&S.talk.key===key))return;
+  unwatchTalk();
+  const t={key,msgs:undefined,unsub:null};S.talk=t;
+  t.unsub=S.db.collection("talk/"+key+"/msgs").orderBy("at","asc").limit(300).onSnapshot(sn=>{
+    if(S.talk!==t)return;
+    const near=window.innerHeight+window.scrollY>=document.body.scrollHeight-160;
+    t.msgs=sn.docs.map(d=>Object.assign({id:d.id},d.data()));
+    if(S.talkView===key&&near)S.scrollEnd=true;
+    render();
+  },()=>{t.msgs=t.msgs||[];render()});
+}
+function unwatchTalk(){if(S.talk){try{S.talk.unsub&&S.talk.unsub()}catch(e){}S.talk=null}}
+function talkThread(key,sticky){
+  const me=S.slot, msgs=S.talk&&S.talk.key===key?S.talk.msgs:undefined, id="tk-"+key;
+  const list=msgs===undefined?`<p class="hint">Chargement de la discussion…</p>`
+    :msgs.length?`<div class="notes${sticky?" chat":""}">${msgs.map(x=>`<div class="note ${x.from===me?"me":"them"}">${esc(x.text)}${media(x.media)}<small>${x.from===me?"Toi":esc(nm(x.from))} · ${esc(rel(x.at))}</small></div>`).join("")}</div>`
+    :`<p class="hint${sticky?" chat-empty":""}">Pas encore de message. Explique ta réponse à ${esc(nm(other(me)))} !</p>`;
+  const comp=`${attachUI(id)}<div class="crow"><label for="${id}" class="vh">Message</label><textarea id="${id}" class="ta" maxlength="1000" placeholder="Écris un message…">${esc(S.drafts[id]||"")}</textarea><button class="btn" data-act="talksend" data-v="${key}">Envoyer</button></div>`;
+  return sticky?`${list}<div class="composer">${comp}</div>`:`${list}<div class="talk-comp">${comp}</div>`;
+}
+/* Sous les réponses révélées : discussion ouverte si les réponses diffèrent (ou sont écrites),
+   simple lien « En parler quand même » si elles sont identiques. */
+function gameTalk(m,g,i,r,prompt,text){
+  const key=talkKey(m,g,i), isText=m.type==="talk"||m.type==="quiz";
+  let ans;
+  if(isText)ans={a:String(r.a||""),b:String(r.b||"")};
+  else{const o=choiceOpts(m,text);ans={a:label(o,r.a),b:label(o,r.b)}}
+  S.talkMeta[key]={mode:m.id,q:m.type==="ab"?abQ(text):prompt,ans};
+  const differ=isText||r.a!==r.b, started=S.talks.some(x=>x.key===key);
+  if(!differ&&!started&&!S.talkOpen[key])return `<button class="link talk-open" data-act="talkopen" data-v="${key}">💬 En parler quand même</button>`;
+  watchTalk(key);
+  const title=isText?"💬 Réagissez à vos réponses":differ?"💬 Vos réponses sont différentes : parlez-en !":"💬 Votre discussion";
+  return `<section class="talk"><h3>${title}</h3>${talkThread(key,false)}</section>`;
+}
+function viewTalk(){
+  const key=S.talkView, t=S.talks.find(x=>x.key===key)||S.talkMeta[key]||{}, m=MODES.find(x=>x.id===(t.mode||key.split("-")[0])), ans=t.ans||{};
+  watchTalk(key);
+  return `<div class="game"><div class="gbar"><button class="back" data-act="closetalk">← Retour</button><span class="count">${esc(m?m.name:"Jeu")}</span></div>
+  <section class="daily compact"><span class="kicker">${esc(m?m.name:"Jeu")}</span><h2>${esc(t.q||"")}</h2><div class="ans-pair"><div class="ans"><span>${esc(nm("a"))}</span><p>${esc(ans.a||"—")}</p></div><div class="ans"><span>${esc(nm("b"))}</span><p>${esc(ans.b||"—")}</p></div></div></section>
+  ${talkThread(key,true)}</div>`;
+}
+
 /* ----- Nos conversations ----- */
 function viewConvs(){
   const hist=S.history.filter(x=>x.a&&x.b);
   return `<div class="game"><div class="gbar"><button class="back" data-act="closeconvs">← Retour</button><span class="count">${hist.length} conversation${hist.length>1?"s":""}</span></div>
   <div class="sec-h"><h2>Nos conversations</h2><p>Chaque question du jour à laquelle vous avez répondu tous les deux.</p></div>
   ${hist.length?`<div class="hist">${hist.map(x=>`<div class="hq"><time>${esc(frDate(x.day))} · Jour ${dayNumber(x.day)}</time><h3>${esc(dayQ(x.day))}</h3><div class="ans-pair"><div class="ans"><span>${esc(nm("a"))}</span><p>${esc(x.a.text)}</p></div><div class="ans"><span>${esc(nm("b"))}</span><p>${esc(x.b.text)}</p></div></div><button class="btn small" data-act="chat" data-v="${esc(x.day)}">Ouvrir la conversation</button></div>`).join("")}</div>`
-   :`<div class="card"><p class="hint">Répondez tous les deux à la question du jour pour commencer votre première conversation.</p></div>`}</div>`;
+   :`<div class="card"><p class="hint">Répondez tous les deux à la question du jour pour commencer votre première conversation.</p></div>`}
+  ${talksList()}</div>`;
+}
+function talksList(){
+  const tk=S.talks.filter(x=>x.mode&&x.q);
+  if(!tk.length)return "";
+  return `<div class="sec-h" style="margin-top:8px"><h2>Discussions des jeux</h2><p>Vos échanges sur les cartes où vous n'étiez pas d'accord.</p></div>
+  <div class="lrows">${tk.map(x=>{const m=MODES.find(y=>y.id===x.mode);return `<button class="lrow" data-act="talkview" data-v="${esc(x.key)}"><span class="ic" aria-hidden="true">${m?m.emoji:"💬"}</span><span class="tx"><b>${esc(x.q)}</b><small>${esc(m?m.name:"Jeu")} · ${x.n||0} message${(x.n||0)>1?"s":""} · ${esc(rel(x.last))}</small></span></button>`}).join("")}</div>`;
 }
 
 /* ----- Jeux ----- */
@@ -765,10 +827,11 @@ function viewGame(){
     else if(!both)zone=`<div class="rv"><span>Ton choix</span><b>${esc(label(opts,r[me]))}</b></div>`+waitLine(ot);
     else zone=`<div class="reveal"><div class="rv"><span>Toi</span><b>${esc(label(opts,r[me]))}</b></div><div class="rv"><span>${esc(nm(ot))}</span><b>${esc(label(opts,r[ot]))}</b></div></div><p class="verdict ${verdict(m,r).ok?"ok":""}">${esc(verdict(m,r).t)}</p>`;
   }
+  if(both)zone+=gameTalk(m,g,i,r,prompt,text);
   const pos=(i%n)+1;
   return `<div class="game"><div class="gbar"><button class="back" data-act="close">← Jeux</button><span class="count">Carte ${pos} / ${n}</span></div>
   <div class="pbar" aria-hidden="true"><i style="width:${Math.round(pos/n*100)}%"></i></div>
-  <article class="gcard" style="--g:${m.grad}"><span class="gemo" aria-hidden="true">${m.emoji}</span><span class="kick">${esc(m.name)}</span><h2>${esc(m.type==="ab"?text.replace(" || "," ou ")+" ?":prompt)}</h2>${m.type==="ab"?"":sub?`<p class="gsub">${esc(sub)}</p>`:""}</article>
+  <article class="gcard" style="--g:${m.grad}"><span class="gemo" aria-hidden="true">${m.emoji}</span><span class="kick">${esc(m.name)}</span><h2>${esc(m.type==="ab"?abQ(text):prompt)}</h2>${m.type==="ab"?"":sub?`<p class="gsub">${esc(sub)}</p>`:""}</article>
   ${zone}<button class="btn ghost wide" data-act="next">Carte suivante →</button></div>`;
 }
 function choiceOpts(m,text){
@@ -787,12 +850,13 @@ function verdict(m,r){
 const waitLine=ot=>`<div class="wait"><span class="dot"></span>En attente de ${esc(nm(ot))}…</div>`;
 
 /* ----- Notifications (fil d'activité) ----- */
-const ACT_ICON={daily:"☀️",chat:"💬",note:"💌",defi:"🎯",defidone:"🎉",defiskip:"⏭️",mood:"🫧",game:"🃏",settings:"⚙️"};
+const ACT_ICON={gchat:"💬",daily:"☀️",chat:"💬",note:"💌",defi:"🎯",defidone:"🎉",defiskip:"⏭️",mood:"🫧",game:"🃏",settings:"⚙️"};
 function actText(a){
   const n=nm(a.from),x=a.text||"";
   switch(a.kind){
     case "daily":return n+" a répondu à la question du jour";
     case "chat":return n+" t'a écrit : « "+x+" »";
+    case "gchat":return n+" a réagi dans un jeu : « "+x+" »";
     case "note":return n+" t'a laissé un mot doux"+(x?" : « "+x+" »":"");
     case "defi":return n+" t'a lancé un défi : « "+x+" »";
     case "defidone":return n+" a relevé ton défi 🎉"+(x?" : « "+x+" »":"");
@@ -818,7 +882,7 @@ function onActs(list){
   list.forEach(a=>S.seenActs.add(a.id));
   S.acts=list;
   if(S.actsLoaded&&S.slot){
-    const news=fresh.filter(a=>a.from&&a.from!==S.slot&&(a.at||0)>S.bootAt&&!(a.kind==="chat"&&a.link&&S.chat===a.link.v));
+    const news=fresh.filter(a=>a.from&&a.from!==S.slot&&(a.at||0)>S.bootAt&&!(a.kind==="chat"&&a.link&&S.chat===a.link.v)&&!(a.kind==="gchat"&&a.link&&S.talk&&S.talk.key===a.link.v));
     if(news.length){const a=news[0];toast(actText(a)+(news.length>1?" (+"+(news.length-1)+")":""),a.link);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
   }
   S.actsLoaded=true;render();
@@ -834,6 +898,7 @@ function viewNotif(){
 function followLink(link){
   if(!link)return;
   if(link.t==="chat")return ACT.chat(link.v);
+  if(link.t==="talk"&&/^[a-z]+-\d+-\d+$/.test(link.v||""))return nav("#talk-"+link.v);
   if(link.t==="game"&&MODES.some(m=>m.id===link.v)){const m=MODES.find(x=>x.id===link.v);if(m.sec==="hot"&&!S.spicyOK)return ACT.tab("jeux");return ACT.open(link.v)}
   if(link.t==="tab")return ACT.tab(link.v);
   render();
@@ -969,6 +1034,22 @@ const ACT={
   go(id){const a=S.acts.find(x=>x.id===id);followLink(a&&a.link)},
   chat(day){if(!/^\d{4}-\d{2}-\d{2}$/.test(day||""))return;nav("#chat-"+day)},
   closechat(){goBack("#accueil")},
+  talkopen(key){S.talkOpen[key]=true;render()},
+  talkview(key){if(/^[a-z]+-\d+-\d+$/.test(key||""))nav("#talk-"+key)},
+  closetalk(){goBack("#convs")},
+  async talksend(key){
+    if(!/^[a-z]+-\d+-\d+$/.test(key||""))return;
+    const id="tk-"+key,t=draft(id),u=S.up[id];
+    if(u&&u.busy)return toast("Patiente, le fichier est en cours d'envoi.");
+    if(!t&&!(u&&u.id))return toast("Écris un message ou ajoute un fichier.");
+    const now=Date.now();
+    const ok=await w(()=>S.db.collection("talk/"+key+"/msgs").add({from:S.slot,text:t,media:u&&u.id?{id:u.id,kind:u.kind}:null,at:now}));
+    if(!ok)return;
+    const prev=S.talks.find(x=>x.key===key)||{}, meta=S.talkMeta[key]||{};
+    await w(()=>S.db.doc("talks/"+key).set({mode:meta.mode||prev.mode,q:meta.q||prev.q||"",ans:meta.ans||prev.ans||{},n:(prev.n||0)+1,last:now,lastFrom:S.slot,lastText:t||"📎 fichier"}));
+    logAct("gchat",t||"📎 fichier",{t:"talk",v:key});
+    delete S.drafts[id];delete S.up[id];render();
+  },
   async chatsend(){
     const day=S.chat,t=draft("chat-in"),u=S.up.chat;if(!day)return;
     if(u&&u.busy)return toast("Patiente, le fichier est en cours d'envoi.");
@@ -1072,7 +1153,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t&&t.matches&&t.match
 
 document.getElementById("toast").addEventListener("click",()=>{const l=S.toastLink;document.getElementById("toast").hidden=true;S.toastLink=null;if(l)followLink(l)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset.v,b)}});
-const keep=e=>{const t=e.target;if(t&&t.id&&/^(daily-in|note-in|chat-in|def-custom|g-|proof-|set-)/.test(t.id))S.drafts[t.id]=t.value};
+const keep=e=>{const t=e.target;if(t&&t.id&&/^(daily-in|note-in|chat-in|def-custom|g-|tk-|proof-|set-)/.test(t.id))S.drafts[t.id]=t.value};
 document.addEventListener("input",keep);document.addEventListener("change",keep);
 /* Navigation : chaque écran a sa propre adresse (#jeux, #jeu-…, #chat-…, #convs, #notif),
    donc le bouton retour du téléphone revient à l'écran précédent au lieu de quitter l'appli. */
@@ -1081,16 +1162,18 @@ function nav(h){if(location.hash===h)route();else location.hash=h.slice(1)}
 function goBack(fallback){const st=history.state&&history.state.yi;if(st==="root"||st==="guard")nav(fallback);else history.back()}
 function route(){
   const h=location.hash.slice(1), prevChat=S.chat;
-  S.game=null;S.notif=false;S.convs=false;S.chat=null;
-  if(/^chat-\d{4}-\d{2}-\d{2}$/.test(h)){S.chat=h.slice(5);S.scrollEnd=true}
+  S.game=null;S.notif=false;S.convs=false;S.chat=null;S.talkView=null;
+  if(/^talk-[a-z]+-\d+-\d+$/.test(h)){S.talkView=h.slice(5);S.scrollEnd=true}
+  else if(/^chat-\d{4}-\d{2}-\d{2}$/.test(h)){S.chat=h.slice(5);S.scrollEnd=true}
   else if(/^jeu-[a-z]+$/.test(h)&&MODES.some(m=>m.id===h.slice(4))){const m=MODES.find(x=>x.id===h.slice(4));S.tab="jeux";if(!(m.sec==="hot"&&!S.spicyOK))S.game=m.id}
   else if(h==="convs")S.convs=true;
   else if(h==="notif")S.notif=true;
   else S.tab=TABS.includes(h)?h:"accueil";
   if(prevChat&&prevChat!==S.chat)unwatchChat(prevChat);
   if(S.chat&&S.db)watchChat(S.chat);
+  if(!S.game&&!S.talkView)unwatchTalk();
   render();
-  if(!S.chat)window.scrollTo(0,0);
+  if(!S.chat&&!S.talkView)window.scrollTo(0,0);
 }
 /* Au premier toucher, on pose une entrée « garde » sous l'écran d'accueil.
    Le navigateur ignore les entrées créées sans geste de l'utilisateur, d'où ce premier toucher. */
