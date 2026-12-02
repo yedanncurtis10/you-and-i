@@ -1,5 +1,5 @@
 // You & I : service worker (hors connexion + notifications push)
-const CACHE = "yi-v6";
+const CACHE = "yi-v7";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./vendor/supabase.min.js", "./content.js"];
 
 self.addEventListener("install", (e) => {
@@ -29,6 +29,8 @@ self.addEventListener("push", (e) => {
     icon: "icon-192.png",
     badge: "badge-72.png",
     tag: d.tag,
+    renotify: !!d.tag,
+    vibrate: [80, 40, 80],
     data: { url: d.url || "./" },
   }));
 });

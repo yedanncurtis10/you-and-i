@@ -283,6 +283,7 @@ input,select,textarea,.ta{font-size:16px}
 .nitem.new{border-color:rgba(212,60,232,.55);background:#2d1846}
 .nitem.new::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
 
+.pend{background:rgba(255,181,71,.14);color:var(--amber);border-radius:var(--r-md);padding:10px 14px;font-weight:700;font-size:14px}
 /* discussion d'une carte */
 .talk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;display:flex;flex-direction:column;gap:10px}
 .talk h3{font-size:17px}
@@ -677,7 +678,24 @@ function defiTile(){
   const me=S.slot, ot=other(me), n=S.challenges.filter(c=>c.to===me&&c.status==="sent").length;
   return `<div class="tile t1">${n?`<span class="count">${n}</span>`:""}<span class="ico" aria-hidden="true">🎯</span><h3>Défis</h3><p>${n?esc(nm(ot))+" t'a lancé "+(n>1?n+" défis":"un défi"):"Lance un défi à "+esc(nm(ot))}</p><button class="btn light small" data-act="tab" data-v="defis">${n?"Découvrir":"Choisir"}</button></div>`;
 }
-function waiting(m){const g=S.games[m.id];if(!g||!g.r)return false;if(m.sec==="hot"&&!S.spicyOK)return false;return g.r[other(S.slot)]!=null&&g.r[S.slot]==null}
+/* État d'un jeu : chacun avance à son rythme (pos.a / pos.b) et toutes les réponses sont gardées
+   carte par carte (rs["k"] = {a, b, j}). L'ancien format (une seule carte partagée i/r) est lu tel quel. */
+function gstate(id){
+  const g=S.games[id];
+  if(!g)return {seed:1,pos:{a:0,b:0},rs:{},score:{a:0,b:0},legacy:false,exists:false};
+  if(g.pos)return {seed:g.seed||1,pos:Object.assign({a:0,b:0},g.pos),rs:g.rs||{},score:Object.assign({a:0,b:0},g.score),legacy:false,exists:true};
+  const i=g.i||0;
+  return {seed:g.seed||1,pos:{a:i,b:i},rs:g.r&&Object.keys(g.r).length?{[i]:g.r}:{},score:Object.assign({a:0,b:0},g.score),legacy:true,exists:true};
+}
+/* Cartes auxquelles l'autre a répondu et moi pas encore, dans l'ordre. */
+function pendingFor(id,slot){const st=gstate(id),ot=other(slot);return Object.keys(st.rs).map(Number).filter(k=>st.rs[k]&&st.rs[k][ot]!=null&&st.rs[k][slot]==null).sort((x,y)=>x-y)}
+function waiting(m){if(m.sec==="hot"&&!S.spicyOK)return false;return pendingFor(m.id,S.slot).length>0}
+/* Carte affichée : d'abord celles où l'autre m'attend, sinon ma position. Elle reste affichée jusqu'à « Carte suivante ». */
+function viewIdx(m){
+  if(S.gview&&S.gview.id===m.id)return S.gview.k;
+  const p=pendingFor(m.id,S.slot), k=p.length?p[0]:gstate(m.id).pos[S.slot];
+  S.gview={id:m.id,k};return k;
+}
 function gameTile(){
   const w=MODES.filter(waiting), ot=other(S.slot);
   return `<div class="tile t2">${w.length?`<span class="count">${w.length}</span>`:""}<span class="ico" aria-hidden="true">💬</span><h3>Jeux</h3><p>${w.length?esc(nm(ot))+" t'attend dans "+(w.length>1?w.length+" jeux":"« "+esc(w[0].name)+" »"):"Répondez aux cartes, même à distance."}</p><button class="btn ghost small" data-act="${w.length===1?"open":"tab"}" data-v="${w.length===1?w[0].id:"jeux"}">Voir</button></div>`;
@@ -738,7 +756,7 @@ function talkThread(key,sticky){
 function gameTalk(m,g,i,r,prompt,text){
   const key=talkKey(m,g,i), isText=m.type==="talk"||m.type==="quiz";
   let ans;
-  if(isText)ans={a:String(r.a||""),b:String(r.b||"")};
+  if(isText)ans={a:String(pv(r.a)||""),b:String(pv(r.b)||"")};
   else{const o=choiceOpts(m,text);ans={a:label(o,r.a),b:label(o,r.b)}}
   S.talkMeta[key]={mode:m.id,q:m.type==="ab"?abQ(text):prompt,ans};
   const differ=isText||r.a!==r.b, started=S.talks.some(x=>x.key===key);
@@ -772,7 +790,7 @@ function talksList(){
 }
 
 /* ----- Jeux ----- */
-function progress(m){const g=S.games[m.id];return g?Math.min((g.i||0),m.items.length):0}
+function progress(m){return Math.min(gstate(m.id).pos[S.slot]||0,m.items.length)}
 function viewGames(){
   const nconv=S.history.filter(x=>x.a&&x.b).length, st=streak();
   let html=`<div class="ptitle"><div><h1>Jeux</h1><p>${MODES.length} modes pour jouer à deux</p></div><span class="streak" title="Jours d'affilée où vous avez répondu tous les deux à la question du jour">🔥 ${st}</span></div>
@@ -791,17 +809,18 @@ function viewGames(){
 }
 function gate(){return `<div class="gate"><h3>🌶️ Réservé aux adultes</h3><p>Questions coquines, aveux, choix osés et limites à comparer. Cette partie s'affiche seulement si vous êtes tous les deux majeurs et partants.</p><button class="btn" data-act="spicy">Nous sommes majeurs, afficher</button></div>`}
 function modeCard(m,wide){
-  const badge=waiting(m)?`<span class="badge">${esc(nm(other(S.slot)))} a répondu</span>`:"";
+  const np=waiting(m)?pendingFor(m.id,S.slot).length:0;
+  const badge=np?`<span class="badge">${esc(nm(other(S.slot)))} t'attend${np>1?" ("+np+")":""}</span>`:"";
   const p=progress(m);
   return `<button class="mode${wide?" wide":""}" style="--g:${m.grad}" data-act="open" data-v="${m.id}">${badge}<span class="emo" aria-hidden="true">${m.emoji}</span><span class="kick">${esc(m.chip||TYPE_LABEL[m.type])}</span><span class="mname">${esc(m.name)}</span><span class="mtag">${esc(m.tag)}</span><span class="prog">${p?p+" / "+m.items.length+" cartes jouées":m.items.length+" cartes"}</span></button>`;
 }
 
 function shuffled(n,seed){const a=[...Array(n).keys()];let s=(seed>>>0)||1;const r=()=>{s=(Math.imul(s,1103515245)+12345)>>>0;return s/4294967296};for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function cur(m){const g=S.games[m.id]||null;const i=(g&&g.i)||0;const ord=shuffled(m.items.length,(g&&g.seed)||1);return {g,i,text:m.items[ord[i%ord.length]],n:ord.length}}
+function cur(m){const g=gstate(m.id),i=viewIdx(m),ord=shuffled(m.items.length,g.seed);return {g,i,text:m.items[ord[i%ord.length]],n:ord.length,r:g.rs[i]||{}}}
 
 function viewGame(){
   const m=MODES.find(x=>x.id===S.game); if(!m){S.game=null;return viewGames()}
-  const {g,i,text,n}=cur(m), r=(g&&g.r)||{}, me=S.slot, ot=other(me);
+  const {g,i,text,n,r}=cur(m), me=S.slot, ot=other(me), pend=pendingFor(m.id,me).filter(k=>k!==i).length;
   const both=r[me]!=null&&r[ot]!=null;
   let prompt=text, sub="", subj=null;
   if(m.type==="quiz"){subj=i%2===0?"a":"b";prompt=text.replace(/\{X\}/g,nm(subj));sub=subj===me?"Cette question parle de toi : réponds sincèrement.":"Devine ce que "+nm(subj)+" va répondre."}
@@ -812,9 +831,9 @@ function viewGame(){
   if(m.type==="talk"||m.type==="quiz"){
     const id=`g-${m.id}-${i}`;
     if(r[me]==null)zone=`<textarea id="${id}" class="ta" maxlength="1000" placeholder="${m.type==="quiz"&&subj!==me?"Ta supposition…":"Ta réponse…"}">${esc(S.drafts[id]||"")}</textarea><button class="btn wide" data-act="gtext" data-v="${id}">Envoyer</button>`;
-    else if(!both)zone=`<div class="rv"><span>Toi</span><b>${esc(r[me])}</b></div>`+waitLine(ot);
+    else if(!both)zone=`<div class="rv"><span>Toi</span><b>${esc(pv(r[me]))}</b></div>`+waitLine(ot);
     else{
-      zone=`<div class="reveal"><div class="rv"><span>${m.type==="quiz"?(subj===me?"Ta réponse":"Ta supposition"):"Toi"}</span><b>${esc(r[me])}</b></div><div class="rv"><span>${esc(nm(ot))}${m.type==="quiz"?(subj===ot?" (réponse)":" (supposition)"):""}</span><b>${esc(r[ot])}</b></div></div>`;
+      zone=`<div class="reveal"><div class="rv"><span>${m.type==="quiz"?(subj===me?"Ta réponse":"Ta supposition"):"Toi"}</span><b>${esc(pv(r[me]))}</b></div><div class="rv"><span>${esc(nm(ot))}${m.type==="quiz"?(subj===ot?" (réponse)":" (supposition)"):""}</span><b>${esc(pv(r[ot]))}</b></div></div>`;
       if(m.type==="quiz"){
         if(r.j==null&&subj===me)zone+=`<p class="verdict">${esc(nm(ot))} a-t-il·elle trouvé ?</p><div class="choices"><button class="choice" data-act="judge" data-v="1">Oui, bien joué ✓</button><button class="choice" data-act="judge" data-v="0">Raté ✗</button></div>`;
         else if(r.j==null)zone+=`<p class="verdict">${esc(nm(subj))} décide si ta réponse est juste…</p>`;
@@ -830,10 +849,11 @@ function viewGame(){
   }
   if(both)zone+=gameTalk(m,g,i,r,prompt,text);
   const pos=(i%n)+1;
-  return `<div class="game"><div class="gbar"><button class="back" data-act="close">← Jeux</button><span class="count">Carte ${pos} / ${n}</span></div>
+  const pendNote=pend?`<div class="pend">⏳ ${esc(nm(ot))} t'attend sur ${pend} autre${pend>1?"s":""} carte${pend>1?"s":""}</div>`:"";
+  return `<div class="game"><div class="gbar"><button class="back" data-act="close">← Jeux</button><span class="count">Carte ${pos} / ${n}</span></div>${pendNote}
   <div class="pbar" aria-hidden="true"><i style="width:${Math.round(pos/n*100)}%"></i></div>
   <article class="gcard" style="--g:${m.grad}"><span class="gemo" aria-hidden="true">${m.emoji}</span><span class="kick">${esc(m.name)}</span><h2>${esc(m.type==="ab"?abQ(text):prompt)}</h2>${m.type==="ab"?"":sub?`<p class="gsub">${esc(sub)}</p>`:""}</article>
-  ${zone}<button class="btn ghost wide" data-act="next">Carte suivante →</button></div>`;
+  ${zone}<button class="btn ${both||r[me]!=null?"":"ghost "}wide" data-act="next">${r[me]==null?"Passer cette carte →":"Carte suivante →"}</button></div>`;
 }
 function choiceOpts(m,text){
   if(m.opts)return m.opts;
@@ -841,14 +861,16 @@ function choiceOpts(m,text){
   if(m.type==="ab"){const p=text.split(" || ");return [["0",p[0]],["1",p[1]]]}
   return [["g","🟢 Partant·e"],["y","🟡 À discuter"],["r","🔴 Non"]];
 }
-const label=(opts,v)=>{const o=opts.find(x=>x[0]===v);return o?o[1]:v};
+const PASS="__pass";
+const pv=v=>v===PASS?"Carte passée":v;
+const label=(opts,v)=>{if(v===PASS)return "Carte passée";const o=opts.find(x=>x[0]===v);return o?o[1]:v};
 function verdict(m,r){
   if(m.type==="light"){if(r.a==="g"&&r.b==="g")return {ok:true,t:"Feu vert pour vous deux."};if(r.a==="r"||r.b==="r")return {ok:false,t:"Au moins un non : on le respecte, sans insister."};return {ok:false,t:"À en discuter tranquillement."}}
   if(m.type==="never"){if(r.a==="y"&&r.b==="y")return {ok:true,t:"Vous l'avez fait tous les deux 😏"};if(r.a==="n"&&r.b==="n")return {ok:true,t:"Ni l'un ni l'autre… à tester un jour ?"};return {ok:false,t:"Il y en a un qui a une histoire à raconter 👀"}}
   if(m.type==="idea"){if(r.a==="y"&&r.b==="y")return {ok:true,t:"Idée validée : à programmer très vite ! 📅"};if(r.a==="n"&&r.b==="n")return {ok:false,t:"Pas pour vous, on passe à la suivante."};return {ok:false,t:"Un seul partant : à négocier 😉"}}
   return r.a===r.b?{ok:true,t:"Vous êtes d'accord !"}:{ok:false,t:"Avis différents : à vous d'en débattre."};
 }
-const waitLine=ot=>`<div class="wait"><span class="dot"></span>En attente de ${esc(nm(ot))}…</div>`;
+const waitLine=ot=>`<div class="wait"><span class="dot"></span>Réponse enregistrée. ${esc(nm(ot))} la découvrira en répondant à son tour : tu peux continuer.</div>`;
 
 /* ----- Notifications (fil d'activité) ----- */
 const ACT_ICON={gchat:"💬",daily:"☀️",chat:"💬",note:"💌",defi:"🎯",defidone:"🎉",defiskip:"⏭️",mood:"🫧",game:"🃏",settings:"⚙️"};
@@ -863,7 +885,7 @@ function actText(a){
     case "defidone":return n+" a relevé ton défi 🎉"+(x?" : « "+x+" »":"");
     case "defiskip":return n+" a passé ton défi";
     case "mood":return n+" se sent "+x;
-    case "game":return n+" a répondu dans « "+x+" »";
+    case "game":return n+" a répondu dans « "+x+" » : à toi de jouer !";
     case "settings":return n+" a mis à jour vos infos de couple";
     default:return n+" a fait quelque chose de nouveau";
   }
@@ -1061,14 +1083,22 @@ const ACT={
   async gtext(id){const t=draft(id);if(!t)return toast("Écris ta réponse d'abord.");if(await respond(t)){delete S.drafts[id];render()}},
   gpick(v){respond(v)},
   async judge(v){
-    const m=S.game,g=S.games[m];if(!g)return;const i=g.i||0,subj=i%2===0?"a":"b",gs=other(subj),sc=Object.assign({a:0,b:0},g.score);
+    const m=S.game,st=gstate(m),k=S.gview&&S.gview.id===m?S.gview.k:st.pos[S.slot],subj=k%2===0?"a":"b",gs=other(subj),sc=Object.assign({},st.score);
     if(v==="1")sc[gs]=(sc[gs]||0)+1;
-    await w(()=>S.db.doc("games/"+m).update({r:{j:v==="1"?1:0},score:sc}));
+    await gwrite(m,{rs:{[k]:{j:v==="1"?1:0}},score:sc});
   },
   async next(){
-    const m=MODES.find(x=>x.id===S.game);const g=S.games[m.id]||{};let i=(g.i||0)+1,seed=g.seed||1;
-    if(i>=m.items.length){i=0;seed=rs();toast("Toutes les cartes jouées : on remélange !")}
-    await w(()=>S.db.doc("games/"+m.id).set({seed,i,r:{},score:Object.assign({a:0,b:0},g.score)}));window.scrollTo(0,0);
+    const m=MODES.find(x=>x.id===S.game);if(!m)return;
+    const st=gstate(m.id),me=S.slot,k=S.gview&&S.gview.id===m.id?S.gview.k:st.pos[me];
+    const rk=st.rs[k]||{}, patch={};
+    if(rk[me]==null&&rk[other(me)]!=null)patch.rs={[k]:{[me]:PASS}}; // passée : ne revient plus
+    const np=k>=st.pos[me]?k+1:st.pos[me];
+    if(np!==st.pos[me]){patch.pos={[me]:np};if(np%m.items.length===0)toast("Toutes les cartes jouées : on recommence !")}
+    // Carte suivante calculée ici (et non au prochain affichage, qui pourrait voir l'ancien état)
+    const pend=pendingFor(m.id,me).filter(x=>x!==k);
+    S.gview={id:m.id,k:pend.length?pend[0]:np};
+    render();window.scrollTo(0,0);
+    if(Object.keys(patch).length)await gwrite(m.id,patch);
   },
   defcat(v){S.defCat=v;render()},
   sendc(v){const [k,i]=v.split(":");const t=DEFIS[k]&&DEFIS[k].items[+i];if(t)sendDefi(t,k)},
@@ -1089,10 +1119,21 @@ const ACT={
     if(ok){["set-na","set-nb","set-tza","set-tzb","set-start","set-reunion"].forEach(k=>delete S.drafts[k]);toast("Enregistré");render()}
   }
 };
+/* Écrit dans l'état d'un jeu ; convertit d'abord l'ancien format si besoin. */
+async function gwrite(id,patch){
+  const st=gstate(id),ref=S.db.doc("games/"+id);
+  if(!st.exists||st.legacy){
+    const full={seed:st.seed,pos:Object.assign({},st.pos),rs:JSON.parse(JSON.stringify(st.rs)),score:Object.assign({},st.score)};
+    const merge=(t,s)=>{for(const k in s){const v=s[k];if(v&&typeof v==="object"&&!Array.isArray(v)){t[k]=t[k]&&typeof t[k]==="object"?t[k]:{};merge(t[k],v)}else t[k]=v}};
+    merge(full,patch);
+    return w(()=>ref.set(full));
+  }
+  return w(()=>ref.update(patch));
+}
 async function respond(val){
-  const m=S.game,ref=S.db.doc("games/"+m),g=S.games[m];
-  const ok=await (g?w(()=>ref.update({r:{[S.slot]:val}})):w(()=>ref.set({seed:1,i:0,r:{[S.slot]:val},score:{a:0,b:0}})));
-  if(ok){const md=MODES.find(x=>x.id===m);logAct("game",md?md.name:"un jeu",{t:"game",v:m})}
+  const m=S.game,st=gstate(m),k=S.gview&&S.gview.id===m?S.gview.k:st.pos[S.slot];
+  const ok=await gwrite(m,{rs:{[k]:{[S.slot]:val}}});
+  if(ok){const md=MODES.find(x=>x.id===m);logAct("game",md?md.name:"un jeu",{t:"game",v:m,k})}
   return ok;
 }
 async function sendDefi(text,cat){
@@ -1163,7 +1204,7 @@ function nav(h){if(location.hash===h)route();else location.hash=h.slice(1)}
 function goBack(fallback){const st=history.state&&history.state.yi;if(st==="root"||st==="guard")nav(fallback);else history.back()}
 function route(){
   const h=location.hash.slice(1), prevChat=S.chat;
-  S.game=null;S.notif=false;S.convs=false;S.chat=null;S.talkView=null;
+  S.game=null;S.gview=null;S.notif=false;S.convs=false;S.chat=null;S.talkView=null;
   if(/^talk-[a-z]+-\d+-\d+$/.test(h)){S.talkView=h.slice(5);S.scrollEnd=true}
   else if(/^chat-\d{4}-\d{2}-\d{2}$/.test(h)){S.chat=h.slice(5);S.scrollEnd=true}
   else if(/^jeu-[a-z]+$/.test(h)&&MODES.some(m=>m.id===h.slice(4))){const m=MODES.find(x=>x.id===h.slice(4));S.tab="jeux";if(!(m.sec==="hot"&&!S.spicyOK))S.game=m.id}

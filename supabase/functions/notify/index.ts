@@ -20,7 +20,7 @@ function message(a: Act, n: string): string {
     case "defidone": return `${n} a relevé ton défi 🎉`;
     case "defiskip": return `${n} a passé ton défi`;
     case "mood": return `${n} se sent ${x}`;
-    case "game": return `${n} a répondu dans « ${x} »`;
+    case "game": return `${n} a répondu dans « ${x} » : à toi de jouer !`;
     case "settings": return `${n} a mis à jour vos infos de couple`;
     default: return `${n} a fait quelque chose de nouveau`;
   }
@@ -48,12 +48,14 @@ Deno.serve(async (req) => {
     title: "You & I",
     body: message(a, names[a.from] || "Ton amour"),
     url: target(a.link),
-    tag: "yi-" + (a.kind || "x") + "-" + Date.now(),
+    // Les réponses d'un même jeu se remplacent au lieu de s'empiler ; le reste s'affiche séparément.
+    tag: a.kind === "game" && a.link?.v ? "yi-game-" + a.link.v : "yi-" + (a.kind || "x") + "-" + Date.now(),
   });
   const { data: subs } = await sb.from("push_subs").select("endpoint, sub").eq("user_id", mem.user_id);
   let sent = 0;
   await Promise.all((subs || []).map(async (s) => {
-    try { await webpush.sendNotification(s.sub, payload, { TTL: 86400 }); sent++; }
+    // Priorité haute : sans elle, Android garde la notification en attente tant que le téléphone est en veille.
+    try { await webpush.sendNotification(s.sub, payload, { TTL: 86400, urgency: "high" }); sent++; }
     catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
       if (code === 404 || code === 410) await sb.from("push_subs").delete().eq("endpoint", s.endpoint);
