@@ -568,8 +568,8 @@ function render(){
   else if(!S.slot)html+=viewPick();
   else if(!S.loaded&&!S.stale)html+=`<div class="center"><h1>You &amp; I</h1><p>Chargement de votre espace…</p></div>`;
   else if(S.notif)html+=viewNotif();
+  else if(S.chat)html+=viewChat();   // avant la liste : une conversation ouverte depuis « Nos conversations » doit s'afficher
   else if(S.convs)html+=viewConvs();
-  else if(S.chat)html+=viewChat();
   else if(S.game)html+=viewGame();
   else html+=({accueil:viewHome,jeux:viewGames,defis:viewDefis,nous:viewNous}[S.tab]||viewHome)();
   if(S.stale&&!S.loaded)html=`<div class="banner">Vos données ne répondent pas encore. Vérifie ta connexion : la page se mettra à jour toute seule.</div>`+html;
