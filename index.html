@@ -45,7 +45,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
 a{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.app{max-width:540px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px calc(118px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:20px}
+.app{min-width:0;width:100%;max-width:540px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px calc(118px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:20px}
 h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.01em}
 p{margin:0}
 .kicker{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
@@ -73,6 +73,7 @@ p{margin:0}
 .btn[disabled]{opacity:.5;cursor:default}
 .link{color:var(--amber);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea,.ta{font-size:16px}
 .ta{width:100%;min-height:84px;resize:vertical;border-radius:var(--r-md);border:1px solid var(--line);background:var(--bg-2);padding:12px 14px;line-height:1.45}
 .ta::placeholder{color:var(--faint)}
 .hint{font-size:13px;color:var(--muted)}
@@ -215,7 +216,7 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){.dot{animation:none}.mode,.btn,.choice{transition:none}}
 
 /* défis */
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips{width:0;min-width:100%;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .chips button{flex:none;border-radius:999px;padding:9px 15px;background:var(--surface-2);border:1px solid var(--line);font-weight:800;font-size:13px;color:var(--muted)}
 .chips button.on{background:linear-gradient(180deg,var(--accent-hi),var(--accent));color:#fff;border-color:transparent}
 .dlist{display:flex;flex-direction:column;gap:8px}
