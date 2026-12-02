@@ -33,11 +33,47 @@ function target(l: Act["link"]): string {
   return SITE + "#" + l.v;
 }
 
+const CORS = {
+  "Access-Control-Allow-Origin": "https://yedanncurtis10.github.io",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+type Sub = { endpoint: string; sub: webpush.PushSubscription };
+async function sendTo(subs: Sub[], payload: string) {
+  const out: (number | string)[] = [];
+  for (const s of subs) {
+    try { const r = await webpush.sendNotification(s.sub, payload, { TTL: 86400, urgency: "high" }); out.push(r.statusCode); }
+    catch (e) {
+      const code = (e as { statusCode?: number }).statusCode;
+      out.push(code || "erreur");
+      if (code === 404 || code === 410) await sb.from("push_subs").delete().eq("endpoint", s.endpoint);
+    }
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  const body = (await req.json().catch(() => ({}))) as { activity?: Act; test?: boolean; delay?: number };
+
+  // Notification de test envoyée à soi-même, à la demande d'un membre connecté.
+  if (body.test) {
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    const { data: u } = await sb.auth.getUser(token);
+    if (!u?.user) return new Response(JSON.stringify({ error: "non connecté" }), { status: 401, headers: { ...CORS, "Content-Type": "application/json" } });
+    const { data: subs } = await sb.from("push_subs").select("endpoint, sub").eq("user_id", u.user.id);
+    const delay = Math.min(Math.max(Number(body.delay) || 0, 0), 30);
+    const payload = JSON.stringify({ title: "You & I", body: "🔔 Test réussi : les notifications arrivent bien sur ce téléphone !", url: SITE + "#nous", tag: "yi-test" });
+    const job = (async () => { await new Promise((r) => setTimeout(r, delay * 1000)); return sendTo((subs || []) as Sub[], payload); })();
+    // @ts-ignore EdgeRuntime est fourni par Supabase : l'envoi continue même si le téléphone se verrouille.
+    if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(job); else await job;
+    return new Response(JSON.stringify({ scheduled: (subs || []).length, delay }), { headers: { ...CORS, "Content-Type": "application/json" } });
+  }
+
   if (req.method !== "POST" || req.headers.get("x-notify-secret") !== Deno.env.get("NOTIFY_SECRET")) {
     return new Response("forbidden", { status: 403 });
   }
-  const { activity: a } = (await req.json().catch(() => ({}))) as { activity?: Act };
+  const a = body.activity;
   if (!a || (a.from !== "a" && a.from !== "b")) return new Response("ignored");
   const to = a.from === "a" ? "b" : "a";
   const { data: mem } = await sb.from("members").select("user_id").eq("slot", to).maybeSingle();
@@ -52,14 +88,7 @@ Deno.serve(async (req) => {
     tag: a.kind === "game" && a.link?.v ? "yi-game-" + a.link.v : "yi-" + (a.kind || "x") + "-" + Date.now(),
   });
   const { data: subs } = await sb.from("push_subs").select("endpoint, sub").eq("user_id", mem.user_id);
-  let sent = 0;
-  await Promise.all((subs || []).map(async (s) => {
-    // Priorité haute : sans elle, Android garde la notification en attente tant que le téléphone est en veille.
-    try { await webpush.sendNotification(s.sub, payload, { TTL: 86400, urgency: "high" }); sent++; }
-    catch (e) {
-      const code = (e as { statusCode?: number }).statusCode;
-      if (code === 404 || code === 410) await sb.from("push_subs").delete().eq("endpoint", s.endpoint);
-    }
-  }));
-  return new Response(JSON.stringify({ sent }), { headers: { "Content-Type": "application/json" } });
+  // Priorité haute : sans elle, Android garde la notification en attente tant que le téléphone est en veille.
+  const results = await sendTo((subs || []) as Sub[], payload);
+  return new Response(JSON.stringify({ sent: results.filter((c) => c === 201 || c === 200).length, results }), { headers: { "Content-Type": "application/json" } });
 });

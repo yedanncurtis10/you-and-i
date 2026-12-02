@@ -1003,7 +1003,9 @@ function viewNous(){
   <section class="sec"><div class="sec-h"><h2>Nos réponses</h2><p>Les questions du jour auxquelles vous avez répondu tous les deux.</p></div>
   ${hist.length?`<div class="hist">${hist.map(x=>`<div class="hq"><time>${esc(frDate(x.day))}</time><h3>${esc(dayQ(x.day))}</h3><div class="ans-pair"><div class="ans"><span>${esc(nm("a"))}</span><p>${esc(x.a.text)}</p></div><div class="ans"><span>${esc(nm("b"))}</span><p>${esc(x.b.text)}</p></div></div><button class="btn ghost small" data-act="chat" data-v="${esc(x.day)}">Ouvrir la conversation</button></div>`).join("")}</div>`:`<p class="hint">Vos réponses communes apparaîtront ici dès demain.</p>`}</section>
   <section class="sec"><div class="sec-h"><h2>Notifications</h2><p>Une alerte sur ce téléphone à chaque action de ${esc(nm(ot))}.</p></div>
-  ${S.push==="on"?`<div class="card"><p>✅ Activées sur cet appareil.</p><div class="row"><button class="btn ghost small" data-act="pushoff">Désactiver sur cet appareil</button></div></div>`
+  ${S.push==="on"?`<div class="card"><p>✅ Activées sur cet appareil.</p>
+    <p class="hint">Pour vérifier : appuie sur « Tester », puis verrouille ton téléphone. Une notification doit arriver dans 15 secondes, appli fermée.</p>
+    <div class="row"><button class="btn small" data-act="pushtest">Tester les notifications</button><button class="btn ghost small" data-act="pushreset">Réactiver</button><button class="btn ghost small" data-act="pushoff">Désactiver</button></div></div>`
     :S.push==="unsupported"?`<div class="card"><p class="hint">Ce navigateur ne gère pas les notifications. Sur Android, utilise Chrome ; sur iPhone, ajoute You &amp; I à l'écran d'accueil depuis Safari.</p></div>`
     :pushCard(false)}</section>
   <section class="sec"><div class="sec-h"><h2>Mon compte</h2></div><div class="card">
@@ -1034,6 +1036,21 @@ const ACT={
   authmode(){S.auth=S.auth==="signup"?"login":"signup";S.authErr="";render()},
   pushon(){enablePush()},
   pushoff(){disablePush()},
+  async pushtest(){
+    try{
+      const {data:{session}}=await sb.auth.getSession();
+      const r=await fetch(SB_URL+"/functions/v1/notify",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(session&&session.access_token)},body:JSON.stringify({test:true,delay:15})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)return toast("Le test n'a pas pu partir. Réessaie dans un instant.");
+      if(!j.scheduled)return toast("Ce téléphone n'est pas abonné : appuie sur « Réactiver ».");
+      toast("Test envoyé dans 15 secondes : verrouille ton téléphone maintenant 🔒");
+    }catch(e){toast("Le test n'a pas pu partir : vérifie ta connexion.")}
+  },
+  async pushreset(){
+    try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+      if(sub){await sb.from("push_subs").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe()}}catch(e){}
+    await enablePush();
+  },
   pushhide(){lsSet("yi-push-hide","1");render()},
   open(v){nav("#jeu-"+v)},
   close(){goBack("#jeux")},
