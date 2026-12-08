@@ -1004,7 +1004,7 @@ function viewNous(){
   ${hist.length?`<div class="hist">${hist.map(x=>`<div class="hq"><time>${esc(frDate(x.day))}</time><h3>${esc(dayQ(x.day))}</h3><div class="ans-pair"><div class="ans"><span>${esc(nm("a"))}</span><p>${esc(x.a.text)}</p></div><div class="ans"><span>${esc(nm("b"))}</span><p>${esc(x.b.text)}</p></div></div><button class="btn ghost small" data-act="chat" data-v="${esc(x.day)}">Ouvrir la conversation</button></div>`).join("")}</div>`:`<p class="hint">Vos réponses communes apparaîtront ici dès demain.</p>`}</section>
   <section class="sec"><div class="sec-h"><h2>Notifications</h2><p>Une alerte sur ce téléphone à chaque action de ${esc(nm(ot))}.</p></div>
   ${S.push==="on"?`<div class="card"><p>✅ Activées sur cet appareil.</p>
-    <p class="hint">Pour vérifier : appuie sur « Tester », puis verrouille ton téléphone. Une notification doit arriver dans 15 secondes, appli fermée.</p>
+    <p class="hint">Pour vérifier : appuie sur « Tester », puis verrouille ton téléphone. Trois notifications doivent arriver à partir de 15 secondes, appli fermée : une comme la question du jour, une comme un jeu, une comme un défi.</p>
     <div class="row"><button class="btn small" data-act="pushtest">Tester les notifications</button><button class="btn ghost small" data-act="pushreset">Réactiver</button><button class="btn ghost small" data-act="pushoff">Désactiver</button></div></div>`
     :S.push==="unsupported"?`<div class="card"><p class="hint">Ce navigateur ne gère pas les notifications. Sur Android, utilise Chrome ; sur iPhone, ajoute You &amp; I à l'écran d'accueil depuis Safari.</p></div>`
     :pushCard(false)}</section>
@@ -1043,7 +1043,7 @@ const ACT={
       const j=await r.json().catch(()=>({}));
       if(!r.ok)return toast("Le test n'a pas pu partir. Réessaie dans un instant.");
       if(!j.scheduled)return toast("Ce téléphone n'est pas abonné : appuie sur « Réactiver ».");
-      toast("Test envoyé dans 15 secondes : verrouille ton téléphone maintenant 🔒");
+      toast("3 notifications de test arrivent dans 15 secondes : verrouille ton téléphone maintenant 🔒");
     }catch(e){toast("Le test n'a pas pu partir : vérifie ta connexion.")}
   },
   async pushreset(){

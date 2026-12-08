@@ -63,8 +63,21 @@ Deno.serve(async (req) => {
     if (!u?.user) return new Response(JSON.stringify({ error: "non connecté" }), { status: 401, headers: { ...CORS, "Content-Type": "application/json" } });
     const { data: subs } = await sb.from("push_subs").select("endpoint, sub").eq("user_id", u.user.id);
     const delay = Math.min(Math.max(Number(body.delay) || 0, 0), 30);
-    const payload = JSON.stringify({ title: "You & I", body: "🔔 Test réussi : les notifications arrivent bien sur ce téléphone !", url: SITE + "#nous", tag: "yi-test" });
-    const job = (async () => { await new Promise((r) => setTimeout(r, delay * 1000)); return sendTo((subs || []) as Sub[], payload); })();
+    const t = Date.now();
+    const tests = [
+      { body: "Test 1/3 · comme une question du jour ☀️", url: SITE + "#accueil", tag: "yi-daily-" + t },
+      { body: "Test 2/3 · comme une réponse dans un jeu 🃏", url: SITE + "#jeux", tag: "yi-game-" + t },
+      { body: "Test 3/3 · comme un défi 🎯", url: SITE + "#defis", tag: "yi-defi-" + t },
+    ];
+    const job = (async () => {
+      await new Promise((r) => setTimeout(r, delay * 1000));
+      const all: (number | string)[][] = [];
+      for (const x of tests) {
+        all.push(await sendTo((subs || []) as Sub[], JSON.stringify({ title: "You & I", ...x })));
+        await new Promise((r) => setTimeout(r, 4000));
+      }
+      await sb.from("push_log").insert({ kind: "test", to_slot: null, subs: (subs || []).length, results: all });
+    })();
     // @ts-ignore EdgeRuntime est fourni par Supabase : l'envoi continue même si le téléphone se verrouille.
     if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(job); else await job;
     return new Response(JSON.stringify({ scheduled: (subs || []).length, delay }), { headers: { ...CORS, "Content-Type": "application/json" } });
@@ -84,11 +97,11 @@ Deno.serve(async (req) => {
     title: "You & I",
     body: message(a, names[a.from] || "Ton amour"),
     url: target(a.link),
-    // Les réponses d'un même jeu se remplacent au lieu de s'empiler ; le reste s'affiche séparément.
-    tag: a.kind === "game" && a.link?.v ? "yi-game-" + a.link.v : "yi-" + (a.kind || "x") + "-" + Date.now(),
+    tag: "yi-" + (a.kind || "x") + "-" + Date.now(),
   });
   const { data: subs } = await sb.from("push_subs").select("endpoint, sub").eq("user_id", mem.user_id);
   // Priorité haute : sans elle, Android garde la notification en attente tant que le téléphone est en veille.
   const results = await sendTo((subs || []) as Sub[], payload);
+  await sb.from("push_log").insert({ kind: a.kind || null, to_slot: to, subs: (subs || []).length, results });
   return new Response(JSON.stringify({ sent: results.filter((c) => c === 201 || c === 200).length, results }), { headers: { "Content-Type": "application/json" } });
 });

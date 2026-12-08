@@ -135,3 +135,13 @@ revoke all on public.docs, public.members, public.push_subs, public.private_conf
 grant usage on schema public to service_role;
 grant select on public.members, public.docs to service_role;
 grant select, delete on public.push_subs to service_role;
+
+-- Journal des notifications envoyées (diagnostic), lisible seulement côté serveur
+create table if not exists public.push_log(
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  kind text, to_slot text, subs int, results jsonb
+);
+alter table public.push_log enable row level security;
+revoke all on public.push_log from anon, authenticated;
+grant select, insert on public.push_log to service_role;
